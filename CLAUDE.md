@@ -1,0 +1,55 @@
+# Mon Shinydex : mémoire du projet
+
+Pokédex personnel de Pokémon **shiny** (générations 1 à 5, 649 espèces), inspiré d'Encounty **sans détection automatique**.
+Page unique en JavaScript pur, sans build, sans serveur ni compte. Les données de chaque utilisateur restent dans son navigateur (localStorage).
+L'utilisateur parle **français** : réponds-lui en français, interface de l'appli en français.
+
+## Préférences de l'utilisateur (à respecter)
+- Toujours écrire « **shasse / shasser / Shassé** » avec un **s** (jamais « chasse »), sauf pour la capacité « Chasse-Neige ».
+- Toujours des sprites **shiny**.
+- Ne pas renvoyer un fichier HTML autonome sauf demande explicite.
+- Noms de capacités français **d'avant la génération 8** (ex. « Fléau », pas « Gigotage ») : tables `MVREN` / `migMv` dans index.html.
+- Aime que tu montres le rendu (captures) avant de conclure, et des explications courtes en français simple.
+
+## Structure du dépôt
+- `docs/` : **le site à publier** (GitHub Pages : branche `main`, dossier `/docs`, ou Cloudflare Pages avec dossier de sortie `docs`).
+  - `index.html` : toute l'application (~0,75 Mo). **C'est la source de vérité** : on édite ce fichier directement.
+  - `sw.js` : service worker (hors ligne). **Changer `VERSION` à chaque mise en production** pour que les utilisateurs récupèrent la nouvelle version.
+  - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `favicon.png` : installation en PWA.
+  - `p/` : lots de sprites animés, chargés à la demande. `s/` : atlas des formes. `k/` : atlas des dos fixes.
+- `tools/` : scripts de fabrication des sprites et de test (voir plus bas). `raw/` (ignoré par git) : sprites bruts téléchargés.
+
+## Comment l'appli est faite (index.html)
+- État : `localStorage` clés `shinydex-v1` (captures, `S = {espèceOrigine:[entrées]}`), `shinydex-saves-v1`, `shinydex-lastbk`, `shinydex-chg`, `shinydex-snooze`, `shinydex-mode`.
+  Champs d'une entrée : id, game, ball, sex, ab, nature, nick, place, dt, enc, lv, s0..s5, ev0..5, iv0..5, mv0..3, evo, pin, imp, ot, sv, tr, hm, og, fm, isp.
+- Sprites fixes : tableau `U` (3430 PNG) rempli au démarrage par `loadU()` depuis `p/u.png` (fichier regroupé, offsets dans `UO`), puis transformé en URL `blob:`. `M[jeu]` donne l'index dans `U`, `GS[nomDuJeu]` donne la famille de sprites.
+- Formes (Zarbi, Motisma…) : atlas `FAT` (fichiers `s/*.png`), index `FE`/`FX`, classes CSS `.fa-<famille>-f/-b`.
+- Sprites animés : table `ANS` (gens 1-3 et 5, lots `p/*.gif`) et `hydrate()` qui remplace les images après coup.
+  **4e génération** (Diamant, Perle, Platine, HeartGold, SoulSilver) : tables `FRT` (faces) et `BRT` (dos) `{famille:{clé:[lot,offset,longueur]}}`, familles `qd` (DP), `qp` (Platine), `qh` (HGSS).
+  Lots APNG `p/z{h|p|d}{n}.png` (faces) et `p/b{h|p|d}{n}.png` (dos), en palette sans perte. Affichage ×2 entier (160 px) via `hsp()` (classe `.z4`).
+  Clé = numéro d'espèce, ou `numéro-forme` (ex. `201-exclamation`, `479-fan`).
+- Import de sauvegardes `.sav` : génération 3 (RSE, RFVF), Cristal (gén. 2), génération 4 HeartGold/SoulSilver (testé sur une vraie sauvegarde : espèce, nature, talent, balle, IV/EV, capacités, date et lieu de rencontre). Diamant/Perle/Platine sont codés mais **non testés** ; génération 5 refusée (message). Or/Argent non faits.
+- Pages : Pokédex, Vitrine, « À shasser », statistiques (graphiques), images de partage (canvas), export/import `.json`, sauvegardes avec rappel d'export.
+
+## Fabriquer / mettre à jour les sprites de 4e génération
+1. Télécharger les 4 catégories de `archives.bulbagarden.net` avec `tools/download-bulbagarden.js` (à coller dans la console du navigateur sur la page de la catégorie) :
+   `Category:HeartGold_and_SoulSilver_Shiny_sprites`, `…_back_sprites`, `Category:Platinum_Shiny_sprites`, `…_back_sprites`.
+2. Décompresser dans `raw/hgss_front`, `raw/hgss_back`, `raw/plat_front`, `raw/plat_back` (noms de fichiers `Spr_4h_025_s.png`, `Spr_b_4p_025_s.png`…).
+3. `cd tools && python3 build_sprites.py` : recentre, convertit en palette sans perte (`enc.py`), écrit les lots dans `docs/p/` et `tools/tables.json`. Dépendance : Pillow, numpy.
+4. `python3 inject_tables.py` : met à jour `BRT` et `FRT` dans `docs/index.html`.
+5. Tester, puis augmenter `VERSION` dans `docs/sw.js`.
+Règles de repli par jeu : HGSS = h→p→d, Platine = p→d→h, Diamant/Perle = d→p→h. Formes écartées faute de certitude : Pichu Troizépi, Ceriflor Ensoleillé, Morphéo météo, Fantominus/Branette (variantes `H`/`S` ambiguës).
+
+## Tester
+- Serveur local obligatoire (le double-clic sur `index.html` ne charge pas les sprites) : `cd docs && python3 -m http.server 8000`.
+- `tools/pwa_test.py` (Playwright) vérifie manifeste, service worker et rechargement hors ligne.
+- Vérifier visuellement une carte HeartGold et une Platine (face, puis survol pour le dos), la liste, et la génération d'une image de partage.
+
+## Droits
+Noms, données et sprites de Pokémon appartiennent à Nintendo / Game Freak / The Pokémon Company. Projet de fan non officiel, gratuit, non monétisable. Sprites issus de Bulbagarden Archives, Smogon et Poképédia ; ne pas ajouter de contenu soumis à d'autres restrictions sans vérifier.
+
+## À faire / idées
+- Bandeau d'installation guidé (Android, iPhone, ordinateur).
+- Version anglaise.
+- Tester l'import Diamant/Perle/Platine avec une vraie sauvegarde ; ajouter Or/Argent et la génération 5.
+- Éventuellement appliquer les dos animés aux générations 1 à 3 et 5 si des sources existent.
