@@ -22,7 +22,7 @@ L'utilisateur parle **français** : réponds-lui en français, interface de l'ap
 - `tools/` : scripts de fabrication des sprites et de test (voir plus bas). `raw/` (ignoré par git) : sprites bruts téléchargés.
 
 ## Comment l'appli est faite (index.html)
-- État : `localStorage` clés `shinydex-v1` (captures, `S = {espèceOrigine:[entrées]}`), `shinydex-saves-v1`, `shinydex-lastbk`, `shinydex-chg`, `shinydex-snooze`, `shinydex-mode`.
+- État : `localStorage` clés `shinydex-v1` (captures, `S = {espèceOrigine:[entrées]}`), `shinydex-saves-v1`, `shinydex-lastbk`, `shinydex-chg`, `shinydex-snooze`, `shinydex-mode`, `shinydex-hunts-v1` (shasses en cours).
   Champs d'une entrée : id, game, ball, sex, ab, nature, nick, place, dt, enc, lv, s0..s5, ev0..5, iv0..5, mv0..3, evo, pin, imp, ot, sv, tr, hm, og, fm, isp.
 - Stockage : au premier enregistrement de la session, `keepData()` demande `navigator.storage.persist()` (protège les données contre l'effacement automatique ; Chrome/Safari décident seuls, Firefox peut afficher une demande). Le bandeau d'export reste la vraie sauvegarde.
 - Sprites fixes : tableau `U` (3430 PNG) rempli au démarrage par `loadU()` depuis `p/u.png` (fichier regroupé, offsets dans `UO`), puis transformé en URL `blob:`. `M[jeu]` donne l'index dans `U`, `GS[nomDuJeu]` donne la famille de sprites.
@@ -35,7 +35,7 @@ L'utilisateur parle **français** : réponds-lui en français, interface de l'ap
   Lots APNG `p/z{h|p|d}{n}.png` (faces) et `p/b{h|p|d}{n}.png` (dos), en palette sans perte. Affichage ×2 entier (160 px) via `hsp()` (classe `.z4`).
   Clé = numéro d'espèce, ou `numéro-forme` (ex. `201-exclamation`, `479-fan`).
 - Import de sauvegardes `.sav` : génération 3 (RSE, RFVF), Cristal (gén. 2), génération 4 HeartGold/SoulSilver (testé sur une vraie sauvegarde : espèce, nature, talent, balle, IV/EV, capacités, date et lieu de rencontre). Diamant/Perle/Platine sont codés mais **non testés** ; génération 5 refusée (message). Or/Argent non faits.
-- Pages : Pokédex, Vitrine, « À shasser », statistiques (graphiques), images de partage (canvas), export/import `.json`, sauvegardes avec rappel d'export.
+- Pages : Pokédex, Vitrine, « À shasser », « En cours » (shasses en cours : vue `hu`, tableau `HU`, `huView()`/`huCard()`/`openHunt()` ; compteur +1/−1 et touches Espace/+/−, chrono, taux selon méthode et Charme Chroma via `hOdds()`, « Je l'ai trouvé ! » ouvre la fiche de capture pré-remplie puis retire la shasse ; exportées dans le .json sous `_hu`), statistiques (graphiques), images de partage (canvas), export/import `.json`, sauvegardes avec rappel d'export.
 
 ## Fabriquer / mettre à jour les sprites de 4e génération
 1. Télécharger les 4 catégories de `archives.bulbagarden.net` avec `tools/download-bulbagarden.js` (à coller dans la console du navigateur sur la page de la catégorie) :
@@ -55,6 +55,7 @@ Règles de repli par jeu : HGSS = h→p→d, Platine = p→d→h, Diamant/Perle 
 Noms, données et sprites de Pokémon appartiennent à Nintendo / Game Freak / The Pokémon Company. Projet de fan non officiel, gratuit, non monétisable. Sprites issus de Bulbagarden Archives, Smogon et Poképédia. Modèles 3D des cartouches (CC-BY 4.0, crédités dans le pied de page `footer.cred` de l'appli) : Game Boy par c4m5ron, carte DS par Pcwer (Sketchfab) ; ne pas ajouter de contenu soumis à d'autres restrictions sans vérifier.
 
 ## À faire / idées
+- Détection automatique des rencontres par image (ordinateur : partage d'écran ou carte d'acquisition, comparaison avec une zone de référence). Ne pas copier le code d'Encounty (licence AGPL-3.0).
 - Bandeau d'installation guidé (Android, iPhone, ordinateur).
 - Version anglaise.
 - Tester l'import Diamant/Perle/Platine avec une vraie sauvegarde ; ajouter Or/Argent et la génération 5.
