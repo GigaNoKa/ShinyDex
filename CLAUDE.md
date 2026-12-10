@@ -17,6 +17,7 @@ L'utilisateur parle **français** : réponds-lui en français, interface de l'ap
   - `sw.js` : service worker (hors ligne). **Changer `VERSION` à chaque mise en production** pour que les utilisateurs récupèrent la nouvelle version.
   - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `favicon.png` : installation en PWA.
   - `p/` : lots de sprites animés, chargés à la demande. `s/` : atlas des formes. `k/` : atlas des dos fixes.
+  - `fonts/` : police hébergée sur le site (Bricolage Grotesque, licence OFL). **Pour la changer : suivre le mode d'emploi en tête de `fonts/fonts.css`** (variable `--font`).
 - `tools/` : scripts de fabrication des sprites et de test (voir plus bas). `raw/` (ignoré par git) : sprites bruts téléchargés.
 
 ## Comment l'appli est faite (index.html)
@@ -25,7 +26,10 @@ L'utilisateur parle **français** : réponds-lui en français, interface de l'ap
 - Stockage : au premier enregistrement de la session, `keepData()` demande `navigator.storage.persist()` (protège les données contre l'effacement automatique ; Chrome/Safari décident seuls, Firefox peut afficher une demande). Le bandeau d'export reste la vraie sauvegarde.
 - Sprites fixes : tableau `U` (3430 PNG) rempli au démarrage par `loadU()` depuis `p/u.png` (fichier regroupé, offsets dans `UO`), puis transformé en URL `blob:`. `M[jeu]` donne l'index dans `U`, `GS[nomDuJeu]` donne la famille de sprites.
 - Formes (Zarbi, Motisma…) : atlas `FAT` (fichiers `s/*.png`), index `FE`/`FX`, classes CSS `.fa-<famille>-f/-b`.
-- Sprites animés : table `ANS` (gens 1-3 et 5, lots `p/*.gif`) et `hydrate()` qui remplace les images après coup.
+- Sprites animés : table `ANS` (gens 1-3 et 5, lots `p/*.gif` ; ceux de la 5e gén. s'appellent `p/0.gif`…`p/19.gif`, sans préfixe) et `hydrate()` qui remplace les images après coup.
+  `getPart()` ne télécharge que le morceau utile d'un lot (requête HTTP « Range ») ; si le serveur ne sait pas découper, il prend le lot entier. Le service worker garde chaque morceau à part (`…?part=début-fin`).
+  L'atlas des dos fixes `k/` n'est chargé que si le dos animé manque ou échoue (`data-src`).
+- Démarrage : le Pokédex s'affiche tout de suite, puis les sprites fixes (`p/u.png`, préchargé) remplacent les images vides (`img[data-u]`).
   **4e génération** (Diamant, Perle, Platine, HeartGold, SoulSilver) : tables `FRT` (faces) et `BRT` (dos) `{famille:{clé:[lot,offset,longueur]}}`, familles `qd` (DP), `qp` (Platine), `qh` (HGSS).
   Lots APNG `p/z{h|p|d}{n}.png` (faces) et `p/b{h|p|d}{n}.png` (dos), en palette sans perte. Affichage ×2 entier (160 px) via `hsp()` (classe `.z4`).
   Clé = numéro d'espèce, ou `numéro-forme` (ex. `201-exclamation`, `479-fan`).

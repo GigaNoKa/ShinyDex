@@ -1,0 +1,43 @@
+/* =====================================================================
+   Police d'écriture de Mon Shinydex
+   ---------------------------------------------------------------------
+   La police est hébergée sur le site (plus d'appel à Google Fonts) :
+   elle marche hors ligne et sans traceur.
+
+   POUR CHANGER DE POLICE :
+   1. Télécharge la nouvelle police au format .woff2 (par exemple sur
+      https://gwfh.mranftl.com/fonts : choisis la police, coche
+      « latin » et « latin-ext », puis « Modern Browsers »).
+   2. Copie les fichiers .woff2 dans ce dossier docs/fonts/.
+   3. Dans les blocs @font-face ci-dessous, remplace le nom
+      'Bricolage Grotesque' et les noms de fichiers.
+   4. Mets le même nom dans --font (tout en bas).
+   5. Dans docs/index.html, mets à jour la ligne
+      <link rel="preload" href="fonts/…woff2"> (nom du fichier latin).
+   6. Dans docs/sw.js, mets à jour les noms de fichiers dans SHELL
+      et augmente VERSION.
+   Pour juste essayer une police déjà installée sur l'ordinateur,
+   il suffit de changer --font (ex. : --font: Georgia, serif;).
+   ===================================================================== */
+
+/* Lettres latines de base (français, anglais…) */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800; /* police « variable » : toutes les graisses dans un seul fichier */
+  font-display: swap;
+  src: url(bricolage-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Lettres latines étendues (accents plus rares) */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(bricolage-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Police utilisée par toute l'appli (les polices suivantes servent de secours) */
+:root { --font: 'Bricolage Grotesque', system-ui, -apple-system, "Segoe UI", sans-serif; }
