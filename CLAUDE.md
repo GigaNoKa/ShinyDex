@@ -17,7 +17,7 @@ L'utilisateur parle **français** : réponds-lui en français, interface de l'ap
   - `sw.js` : service worker (hors ligne). **Changer `VERSION` à chaque mise en production** pour que les utilisateurs récupèrent la nouvelle version.
   - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `favicon.png` : installation en PWA.
   - `p/` : lots de sprites animés, chargés à la demande. `s/` : atlas des formes. `k/` : atlas des dos fixes.
-  - `c/` : images des 20 cartouches de jeu en 3D (vue de 3/4 choisie par l'utilisateur, **sans ombre**, WebP, ~320 Ko en tout), affichées à côté du nom dans chaque fiche de capture (table `CART` jeu→fichier et `cartImg()` dans index.html ; Bleu = étiquette américaine). Game Boy et DS : modèles 3D Sketchfab (CC-BY, crédits obligatoires) ; GBA et Cristal : photo mise en volume. Fabrication : `tools/cartouches/README.md`.
+  - `c/` : images des 20 cartouches de jeu en 3D (vue de 3/4 choisie par l'utilisateur, **sans ombre**, WebP, ~320 Ko en tout), affichées à côté du nom dans chaque fiche de capture (table `CART` jeu→fichier et `cartImg()` dans index.html : cadre `span.cart`, lueur blanche sur l’image en thème sombre ; Bleu = étiquette américaine). Game Boy et DS : modèles 3D Sketchfab (CC-BY, crédits obligatoires) ; GBA et Cristal : photo mise en volume. Fabrication : `tools/cartouches/README.md`.
   - `fonts/` : police hébergée sur le site (Bricolage Grotesque, licence OFL). **Pour la changer : suivre le mode d'emploi en tête de `fonts/fonts.css`** (variable `--font`).
 - `tools/` : scripts de fabrication des sprites et de test (voir plus bas). `raw/` (ignoré par git) : sprites bruts téléchargés.
 
