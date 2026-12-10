@@ -1,0 +1,29 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const P=new URLSearchParams(location.search),dir=P.get('d'),S=+(P.get('s')||800);
+const shape=await (await fetch(dir+'/shape.json')).json();
+const real={gba:[57.5,8],gb:[57,8],gbc:[57,8],ds:[33,3.8]}[shape.kind||P.get('k')||'gba'];   // largeur, épaisseur (mm)
+const W=real[0]/10,H=W*shape.h/shape.w,D=real[1]/10,bv=0.05;
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(S,S);
+r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.NeutralToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(r.domElement);
+const sc=new THREE.Scene();const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;sc.environmentIntensity=0.55;
+const sh=new THREE.Shape(shape.pts.map(([x,y])=>new THREE.Vector2(x*W,y*H)));
+const g=new THREE.ExtrudeGeometry(sh,{depth:D-2*bv,bevelEnabled:true,bevelThickness:bv,bevelSize:bv*0.6,bevelSegments:4,curveSegments:4,steps:1});
+g.translate(-W/2,0,-(D-2*bv)/2);
+const tex=await new THREE.TextureLoader().loadAsync(dir+'/face.png');tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;tex.repeat.set(1/W,1/H);
+const bo=+(P.get('boost')||1);const c=new THREE.Color().setRGB(...shape.color.map(v=>Math.min(1,v*bo/255)),THREE.SRGBColorSpace);
+const face=new THREE.MeshPhysicalMaterial({map:tex,roughness:0.5,clearcoat:0.5,clearcoatRoughness:0.25,metalness:0});
+const tr=shape.tr!=null?shape.tr:+(P.get('tr')||0);const side=new THREE.MeshPhysicalMaterial({color:c,roughness:0.3,clearcoat:1,clearcoatRoughness:0.12,metalness:0,transmission:tr,thickness:0.6,ior:1.49,attenuationColor:c,attenuationDistance:0.8});
+const m=new THREE.Mesh(g,[face,side]);m.castShadow=true;sc.add(m);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:0.22}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+const dl=new THREE.DirectionalLight(0xffffff,2.2);dl.position.set(-2,9,5);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);dl.shadow.radius=8;dl.shadow.camera.left=-6;dl.shadow.camera.right=6;dl.shadow.camera.top=6;dl.shadow.camera.bottom=-6;sc.add(dl);
+sc.add(new THREE.AmbientLight(0xffffff,0.35));
+const dist=+(P.get("dist")||16);const yaw=+(P.get('yaw')||28)*Math.PI/180,pit=+(P.get('pitch')||12)*Math.PI/180;
+const cam=new THREE.PerspectiveCamera(30,1,0.1,100);const tgt=new THREE.Vector3(0,H/2,0);
+cam.position.set(tgt.x+dist*Math.sin(yaw)*Math.cos(pit),tgt.y+dist*Math.sin(pit),dist*Math.cos(yaw)*Math.cos(pit));cam.lookAt(tgt);
+window.CAM=cam;r.render(sc,cam);window.DONE=r.domElement.toDataURL('image/png');
+</script></body></html>

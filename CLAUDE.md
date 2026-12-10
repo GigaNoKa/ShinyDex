@@ -17,6 +17,7 @@ L'utilisateur parle **français** : réponds-lui en français, interface de l'ap
   - `sw.js` : service worker (hors ligne). **Changer `VERSION` à chaque mise en production** pour que les utilisateurs récupèrent la nouvelle version.
   - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `favicon.png` : installation en PWA.
   - `p/` : lots de sprites animés, chargés à la demande. `s/` : atlas des formes. `k/` : atlas des dos fixes.
+  - `c/` : images des cartouches de jeu en 3D (vue de 3/4, WebP, ~330 Ko en tout), **pas encore intégrées dans l'appli**. Fabrication : `tools/cartouches/README.md`.
   - `fonts/` : police hébergée sur le site (Bricolage Grotesque, licence OFL). **Pour la changer : suivre le mode d'emploi en tête de `fonts/fonts.css`** (variable `--font`).
 - `tools/` : scripts de fabrication des sprites et de test (voir plus bas). `raw/` (ignoré par git) : sprites bruts téléchargés.
 
