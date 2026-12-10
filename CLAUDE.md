@@ -22,6 +22,7 @@ L'utilisateur parle **français** : réponds-lui en français, interface de l'ap
 ## Comment l'appli est faite (index.html)
 - État : `localStorage` clés `shinydex-v1` (captures, `S = {espèceOrigine:[entrées]}`), `shinydex-saves-v1`, `shinydex-lastbk`, `shinydex-chg`, `shinydex-snooze`, `shinydex-mode`.
   Champs d'une entrée : id, game, ball, sex, ab, nature, nick, place, dt, enc, lv, s0..s5, ev0..5, iv0..5, mv0..3, evo, pin, imp, ot, sv, tr, hm, og, fm, isp.
+- Stockage : au premier enregistrement de la session, `keepData()` demande `navigator.storage.persist()` (protège les données contre l'effacement automatique ; Chrome/Safari décident seuls, Firefox peut afficher une demande). Le bandeau d'export reste la vraie sauvegarde.
 - Sprites fixes : tableau `U` (3430 PNG) rempli au démarrage par `loadU()` depuis `p/u.png` (fichier regroupé, offsets dans `UO`), puis transformé en URL `blob:`. `M[jeu]` donne l'index dans `U`, `GS[nomDuJeu]` donne la famille de sprites.
 - Formes (Zarbi, Motisma…) : atlas `FAT` (fichiers `s/*.png`), index `FE`/`FX`, classes CSS `.fa-<famille>-f/-b`.
 - Sprites animés : table `ANS` (gens 1-3 et 5, lots `p/*.gif`) et `hydrate()` qui remplace les images après coup.
