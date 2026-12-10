@@ -8,7 +8,7 @@ def clean(im):
   im=im.convert('RGB');im=ImageEnhance.Color(im).enhance(1.08);im=ImageEnhance.Contrast(im).enhance(1.05)
   return im.filter(ImageFilter.UnsharpMask(radius=2,percent=60,threshold=2))
 # rectangle de l'étiquette sur la photo redressée (1140 × 1300 px)
-GB={'rouge':(133,370,1000,1108),'bleu':(150,362,1000,1100),'argent':(155,362,1062,1100),'jaune':(137,362,1005,1150),'or':(140,365,1000,1115)}
+GB={'rouge':(133,370,1000,1108),'bleu':(138,381,986,1146),'argent':(155,362,1062,1100),'jaune':(137,362,1005,1150),'or':(140,365,1000,1115)}
 DS=['diamant','perle','platine','heartgold','soulsilver','noire','blanche','noire2','blanche2']
 if __name__=='__main__':
   import struct

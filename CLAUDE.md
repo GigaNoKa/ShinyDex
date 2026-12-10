@@ -17,7 +17,7 @@ L'utilisateur parle **français** : réponds-lui en français, interface de l'ap
   - `sw.js` : service worker (hors ligne). **Changer `VERSION` à chaque mise en production** pour que les utilisateurs récupèrent la nouvelle version.
   - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `favicon.png` : installation en PWA.
   - `p/` : lots de sprites animés, chargés à la demande. `s/` : atlas des formes. `k/` : atlas des dos fixes.
-  - `c/` : images des 20 cartouches de jeu en 3D (vue de 3/4 choisie par l'utilisateur, **sans ombre**, WebP, ~320 Ko en tout), **pas encore intégrées dans l'appli**. Game Boy et DS : modèles 3D Sketchfab (CC-BY, crédits obligatoires) ; GBA et Cristal : photo mise en volume. Fabrication : `tools/cartouches/README.md`.
+  - `c/` : images des 20 cartouches de jeu en 3D (vue de 3/4 choisie par l'utilisateur, **sans ombre**, WebP, ~320 Ko en tout), affichées à côté du nom dans chaque fiche de capture (table `CART` jeu→fichier et `cartImg()` dans index.html ; Bleu = étiquette américaine). Game Boy et DS : modèles 3D Sketchfab (CC-BY, crédits obligatoires) ; GBA et Cristal : photo mise en volume. Fabrication : `tools/cartouches/README.md`.
   - `fonts/` : police hébergée sur le site (Bricolage Grotesque, licence OFL). **Pour la changer : suivre le mode d'emploi en tête de `fonts/fonts.css`** (variable `--font`).
 - `tools/` : scripts de fabrication des sprites et de test (voir plus bas). `raw/` (ignoré par git) : sprites bruts téléchargés.
 
@@ -52,7 +52,7 @@ Règles de repli par jeu : HGSS = h→p→d, Platine = p→d→h, Diamant/Perle 
 - Vérifier visuellement une carte HeartGold et une Platine (face, puis survol pour le dos), la liste, et la génération d'une image de partage.
 
 ## Droits
-Noms, données et sprites de Pokémon appartiennent à Nintendo / Game Freak / The Pokémon Company. Projet de fan non officiel, gratuit, non monétisable. Sprites issus de Bulbagarden Archives, Smogon et Poképédia. Modèles 3D des cartouches (CC-BY 4.0, **à créditer dans l'appli lors de l'intégration**) : Game Boy par c4m5ron, carte DS par Pcwer (Sketchfab) ; ne pas ajouter de contenu soumis à d'autres restrictions sans vérifier.
+Noms, données et sprites de Pokémon appartiennent à Nintendo / Game Freak / The Pokémon Company. Projet de fan non officiel, gratuit, non monétisable. Sprites issus de Bulbagarden Archives, Smogon et Poképédia. Modèles 3D des cartouches (CC-BY 4.0, crédités dans le pied de page `footer.cred` de l'appli) : Game Boy par c4m5ron, carte DS par Pcwer (Sketchfab) ; ne pas ajouter de contenu soumis à d'autres restrictions sans vérifier.
 
 ## À faire / idées
 - Bandeau d'installation guidé (Android, iPhone, ordinateur).
