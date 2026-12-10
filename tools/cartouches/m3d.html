@@ -1,0 +1,41 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const P=new URLSearchParams(location.search),S=+(P.get('s')||700);
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(S,S);
+r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.NeutralToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(r.domElement);
+const sc=new THREE.Scene();sc.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),0.04).texture;sc.environmentIntensity=0.55;
+const g=await new GLTFLoader().loadAsync(P.get('f'));const root=g.scene;
+const hide=P.get('hide');if(hide)root.traverse(o=>{if(o.isMesh&&new RegExp(hide).test(o.name))o.visible=false});const keep=P.get('keep');if(keep){root.traverse(o=>{if(o.isMesh)o.visible=false});root.traverse(o=>{if(o.name&&o.name.startsWith(keep))o.traverse(c=>{c.visible=true})})}
+// remplacements de matières : couleur du plastique (corps) et image de l'étiquette
+const body=P.get('body'),lab=P.get('lab'),col=P.get('col'),tr=+(P.get('tr')||0);
+if(lab||col){const T=lab?await new THREE.TextureLoader().loadAsync(lab):null;if(T){T.colorSpace=THREE.SRGBColorSpace;T.flipY=P.get('flip')==='1';T.anisotropy=8}
+ root.traverse(o=>{if(!o.isMesh||!o.visible)return;const isLab=/label/i.test(o.name)||(P.get('labmesh')&&o.name.includes(P.get('labmesh')));
+  if(isLab&&T){const m=o.material.clone();m.map=T;m.color=new THREE.Color(1,1,1);m.roughness=0.55;m.metalness=0;m.polygonOffset=true;m.polygonOffsetFactor=-4;m.polygonOffsetUnits=-4;o.material=m;o.renderOrder=2}
+  else if(!isLab&&col&&(!body||new RegExp(body).test(o.name))){const met=+(P.get('met')||0);const m=new THREE.MeshPhysicalMaterial({color:new THREE.Color('#'+col),roughness:met?0.45:0.38,clearcoat:0.6,clearcoatRoughness:0.2,metalness:met,normalMap:o.material.normalMap||null,transmission:tr,thickness:+(P.get('th')||0.05),ior:1.49,attenuationColor:new THREE.Color('#'+col),attenuationDistance:+(P.get('ad')||0.08),side:THREE.DoubleSide});if(m.normalMap&&o.material.normalScale)m.normalScale=o.material.normalScale;o.material=m}})}
+sc.add(root);root.updateMatrixWorld(true);
+// orientation de base (degrés) puis recentrage, posé au sol
+const rx=+(P.get('rx')||0),ry=+(P.get('ry')||0),rz=+(P.get('rz')||0);const piv=new THREE.Group();sc.remove(root);piv.add(root);sc.add(piv);
+piv.rotation.set(rx*Math.PI/180,ry*Math.PI/180,rz*Math.PI/180);const sy=+(P.get('sy')||1);const outer=new THREE.Group();sc.remove(piv);outer.add(piv);sc.add(outer);outer.scale.set(1,sy,1);outer.updateMatrixWorld(true);
+const box=new THREE.Box3();outer.updateMatrixWorld(true);root.traverse(o=>{if(o.isMesh&&o.visible)box.expandByObject(o)});const sz=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
+const k=(+(P.get('cm')||1))/Math.max(sz.x,sz.y,sz.z);outer.scale.set(k,k*sy,k);outer.position.set(-c.x*k,-box.min.y*k,-c.z*k);outer.updateMatrixWorld(true);
+// projection plane d'une photo sur la face avant (modèles sans étiquette)
+if(P.get('proj')){const T=await new THREE.TextureLoader().loadAsync(P.get('proj'));T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=8;
+ const bb=new THREE.Box3();root.traverse(o=>{if(o.isMesh&&o.visible)bb.expandByObject(o)});const ps=P.get('pc')?P.get('pc').split(',').map(Number):[0.5,0.97];
+ root.traverse(o=>{if(!o.isMesh)return;let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.computeVertexNormals();
+  const pos=g.attributes.position,nor=g.attributes.normal,uv=new Float32Array(pos.count*2),v=new THREE.Vector3(),n=new THREE.Vector3(),nm=new THREE.Matrix3().getNormalMatrix(o.matrixWorld);
+  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);n.fromBufferAttribute(nor,i).applyMatrix3(nm).normalize();
+   if(n.z>0.6){uv[2*i]=(v.x-bb.min.x)/(bb.max.x-bb.min.x);uv[2*i+1]=(v.y-bb.min.y)/(bb.max.y-bb.min.y)}else{uv[2*i]=ps[0];uv[2*i+1]=ps[1]}}
+  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));o.geometry=g;
+  o.material=new THREE.MeshPhysicalMaterial({map:T,roughness:0.42,clearcoat:0.6,clearcoatRoughness:0.2,metalness:0})})}
+root.traverse(o=>{if(o.isMesh)o.castShadow=true});
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.ShadowMaterial({opacity:0.22}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;if(P.get('shadow')!=='0')sc.add(fl);
+const dl=new THREE.DirectionalLight(0xffffff,2.2);dl.position.set(-1.2,5.4,3);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);dl.shadow.radius=8;Object.assign(dl.shadow.camera,{left:-2,right:2,top:2,bottom:-2});sc.add(dl);sc.add(new THREE.AmbientLight(0xffffff,0.35));
+const yaw=+(P.get('yaw')||22)*Math.PI/180,pit=+(P.get('pitch')||16)*Math.PI/180,dist=+(P.get('dist')||3.2);
+const cam=new THREE.PerspectiveCamera(30,1,0.01,100);const tgt=new THREE.Vector3(0,sz.y*k/2,0);
+cam.position.set(dist*Math.sin(yaw)*Math.cos(pit),tgt.y+dist*Math.sin(pit),dist*Math.cos(yaw)*Math.cos(pit));cam.lookAt(tgt);
+r.render(sc,cam);window.INFO={size:[sz.x,sz.y,sz.z].map(v=>+(v*k).toFixed(3))};window.DONE=r.domElement.toDataURL('image/png');
+</script></body></html>

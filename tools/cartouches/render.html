@@ -19,7 +19,7 @@ const bo=+(P.get('boost')||1);const c=new THREE.Color().setRGB(...shape.color.ma
 const face=new THREE.MeshPhysicalMaterial({map:tex,roughness:0.5,clearcoat:0.5,clearcoatRoughness:0.25,metalness:0});
 const tr=shape.tr!=null?shape.tr:+(P.get('tr')||0);const side=new THREE.MeshPhysicalMaterial({color:c,roughness:0.3,clearcoat:1,clearcoatRoughness:0.12,metalness:0,transmission:tr,thickness:0.6,ior:1.49,attenuationColor:c,attenuationDistance:0.8});
 const m=new THREE.Mesh(g,[face,side]);m.castShadow=true;sc.add(m);
-const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:0.22}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:0.22}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;if(P.get('shadow')!=='0')sc.add(fl);
 const dl=new THREE.DirectionalLight(0xffffff,2.2);dl.position.set(-2,9,5);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);dl.shadow.radius=8;dl.shadow.camera.left=-6;dl.shadow.camera.right=6;dl.shadow.camera.top=6;dl.shadow.camera.bottom=-6;sc.add(dl);
 sc.add(new THREE.AmbientLight(0xffffff,0.35));
 const dist=+(P.get("dist")||16);const yaw=+(P.get('yaw')||28)*Math.PI/180,pit=+(P.get('pitch')||12)*Math.PI/180;
