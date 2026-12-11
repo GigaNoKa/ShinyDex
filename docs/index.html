@@ -249,6 +249,14 @@ body.hsc header .prog{display:none}
  body.hsc header .hbtn .btn{flex:none;padding:7px 12px;font-size:13px}
  body.hsc header h1{font-size:40px}}
 </style>
+<style>
+/* Choix des jeux (shasses) : cadres plus grands, même largeur dans une génération (celle du nom le plus long, calculée par hgEq) */
+.hgg{gap:10px}
+.hgg .hgc{flex-direction:column;justify-content:center;gap:8px;padding:14px 16px 12px;border-radius:14px;text-align:center;box-sizing:border-box}
+.hgg .hgc img{height:40px;width:44px;object-fit:contain}
+.hgg .hgc span{white-space:nowrap}
+@media (max-width:520px){.hgg{gap:8px}.hgg .hgc{padding:12px 9px 10px;font-size:13px}.hgg .hgc img{height:36px}}
+</style>
 </head>
 <body>
 <header>
@@ -345,7 +353,10 @@ const femKey=(id,game,sex,fm)=>{if(sex!=='Femelle'||fm||id==201)return '';   /* 
 const FMU={};const femURL=(k,id)=>{const e=(FEMS[k]||{})[id];if(!e)return Promise.resolve('');return FMU[k+id]||(FMU[k+id]=getPart('fs','png',e[0],e[1]).then(b=>URL.createObjectURL(new Blob([b],{type:'image/png'}))))};
 const femImg=(k,id)=>(FEMS[k]||{})[id]?` data-fem="${k}:${id}"`:'';
 let femQ=0;const femLoad=()=>{femQ=0;document.querySelectorAll('img[data-fem]:not([data-fl])').forEach(im=>{im.dataset.fl=1;const[k,id]=im.dataset.fem.split(':');femURL(k,id).then(u=>{if(u&&!im.classList.contains('an'))im.src=u}).catch(()=>{})})};
-new MutationObserver(()=>{if(!femQ)femQ=requestAnimationFrame(femLoad)}).observe(document.documentElement,{childList:true,subtree:true});
+/* Même largeur pour tous les jeux d'une génération (celle du plus large), sans empêcher le retour à la ligne */
+let hgQ=0;const hgEq=()=>{hgQ=0;document.querySelectorAll('.hgg:not([data-eq])').forEach(g=>{const c=[...g.querySelectorAll('.hgc')];if(!c.length||!g.offsetParent)return;g.dataset.eq=1;c.forEach(x=>x.style.minWidth='');const w=Math.max(...c.map(x=>x.getBoundingClientRect().width));c.forEach(x=>x.style.minWidth=Math.ceil(w)+'px')})};
+document.fonts&&document.fonts.ready.then(()=>{document.querySelectorAll('.hgg[data-eq]').forEach(g=>delete g.dataset.eq);hgEq()});
+new MutationObserver(()=>{if(!femQ)femQ=requestAnimationFrame(femLoad);if(!hgQ)hgQ=requestAnimationFrame(hgEq)}).observe(document.documentElement,{childList:true,subtree:true});
 const getPack=(n,x)=>PKC[n]||(PKC[n]=fetch('p/'+n+'.'+(x||'gif')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}));
 /* Ne télécharge que le morceau utile d'un lot (requête « Range ») : un sprite de 30 Ko au lieu d'un lot de 3 Mo.
    Si le serveur ne sait pas découper (ex. python -m http.server), on retombe sur le lot entier. */
