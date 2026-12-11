@@ -235,6 +235,20 @@ h2,.huhd h2,.dh h2,.spb h2{font-size:40px}
 .mqgo{display:block;margin:6px auto 2px;padding:5px 14px;font-size:13px;font-weight:600;background:var(--glow);border-color:var(--glow);color:#2a2000}
 .mqgo:hover{filter:brightness(1.05)}
 </style>
+<style>
+/* En-tête collant : reste en haut au défilement, en version compacte (classe .hsc sur body) */
+header{position:sticky;top:0;z-index:20;background:var(--bg);transition:padding .2s}
+.side{top:calc(var(--hh,0px) + 14px);max-height:calc(100vh - var(--hh,0px) - 28px)}
+body.hsc header{padding-top:10px;padding-bottom:10px;box-shadow:0 6px 16px -10px rgba(0,0,0,.35)}
+body.hsc header h1{font-size:40px}
+body.hsc header .prog{display:none}
+@media (max-width:980px){
+ body.hsc header .hg{gap:8px}
+ body.hsc header .hbtn{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+ body.hsc header .hbtn::-webkit-scrollbar{display:none}
+ body.hsc header .hbtn .btn{flex:none;padding:7px 12px;font-size:13px}
+ body.hsc header h1{font-size:40px}}
+</style>
 </head>
 <body>
 <header>
@@ -1219,6 +1233,13 @@ function loadU(){return fetch('p/u.png').then(r=>{if(!r.ok)throw 0;return r.arra
 /* Le Pokédex s'affiche tout de suite ; les sprites fixes (p/u.png) arrivent ensuite et remplacent les images vides. */
 {const U0=U[0];render();loadU().then(()=>document.querySelectorAll('img[data-u]').forEach(i=>{if(i.getAttribute('src')===U0)i.src=U[i.dataset.u]}))}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+<script>
+/* En-tête collant : compact après un peu de défilement (seuils différents pour éviter les à-coups), hauteur dans --hh pour le panneau de gauche */
+(()=>{const h=document.querySelector('header'),b=document.body;let on=false;
+ const set=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');
+ const chk=()=>{const y=scrollY;if(!on&&y>140){on=true;b.classList.add('hsc')}else if(on&&y<30){on=false;b.classList.remove('hsc')}};
+ addEventListener('scroll',chk,{passive:true});new ResizeObserver(set).observe(h);set();chk()})();
 </script>
 </body>
 </html>

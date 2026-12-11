@@ -2,6 +2,7 @@
 
 Pokédex personnel de Pokémon **shiny** (générations 1 à 5, 649 espèces), inspiré d'Encounty **sans détection automatique**.
 Page unique en JavaScript pur, sans build, sans serveur ni compte. Les données de chaque utilisateur restent dans son navigateur (localStorage).
+En-tête (titre + boutons) **collant** au défilement : classe `body.hsc` (compact : titre 40 px, barre de progression masquée, boutons sur une ligne défilante sur téléphone), hauteur dans `--hh` pour placer le panneau de gauche `.side` juste dessous (script en fin de page).
 Nom affiché : **ShinyDex** (titre h1 cliquable `#home` = retour à l'accueil, vue Pokédex en haut de page ; aussi dans `<title>`, le manifeste et les images de partage).
 L'utilisateur parle **français** : réponds-lui en français, interface de l'appli en français.
 
