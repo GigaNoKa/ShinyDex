@@ -1,6 +1,6 @@
 /* Service worker de Mon Shinydex : fonctionnement hors ligne.
    Pour forcer une mise à jour chez tout le monde, change le numéro de VERSION. */
-const VERSION = 'v12';
+const VERSION = 'v13';
 const CACHE = 'shinydex-' + VERSION;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.png', 'p/u.png', 'fonts/fonts.css', 'fonts/bricolage-latin.woff2', 'fonts/bricolage-latin-ext.woff2', 'fonts/upheavtt.ttf'];
 
