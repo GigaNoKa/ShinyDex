@@ -836,7 +836,7 @@ function impCands(m){const R=[];Object.entries(S).forEach(([o,L])=>{o=+o;if(o!==
   if(e.nature&&m.nature&&e.nature!==m.nature)return;R.push([o,e])})});
   // le sexe est rempli par défaut (« Mâle ») dans le formulaire : il sert seulement à classer, pas à exclure
   const sx=e=>e.sex===m.sex?1:0;return R.sort((a,b)=>sx(b[1])-sx(a[1])||String(b[1].dt||'').localeCompare(String(a[1].dt||'')))}
-const mgLab=(o,e)=>{const d=String(e.dt||'');return [P[spOf(e,o)-1][1]+(e.nick?' « '+e.nick+' »':''),d?'du '+d.slice(0,10).split('-').reverse().join('/'):'sans date',e.enc?fnum(+e.enc||0)+' rencontres':'',e.place||''].filter(Boolean).join(' · ')};
+const mgLab=(o,e)=>{const d=String(e.dt||'');return [P[spOf(e,o)-1][1]+(e.nick?' « '+e.nick+' »':''),d?'du '+d.slice(0,10).split('-').reverse().join('/'):'sans date',encS(e)?fnum(+e.enc)+' rencontres':'',e.place||''].filter(Boolean).join(' · ')};
 function impRender(){
   const{info,mons}=IMP,sh=mons.filter(m=>m.shiny),done=impKeys(),pk=IMP.pick||{};
   const{s:ks,C,legacy}=svFind();if(!info.ver&&ks&&ks.ver&&info.game.includes(' / ')){info.ver=ks.ver;info.vd=1}
@@ -907,7 +907,7 @@ function impAdd(fin){
 function openFinal(ids){
   const d=$('#dlg'),all=ids.map(id=>findE(id)).filter(x=>x[1]),es=all.slice(0,30);
   const rows=es.map(([o,e])=>{const sp=spOf(e,o);return `<div class="fnr" data-fe="${e.id}"><div class="fnh">${spr(sp,e.game,48,fmOf(e,sp),e.sex)}<div><b>${esc(P[sp-1][1])}</b>${e.nick?' « '+esc(e.nick)+' »':''}<small>${[e.lv?'niv. '+esc(e.lv):'',esc(e.game),e.sex==='Mâle'?'♂':e.sex==='Femelle'?'♀':''].filter(Boolean).join(' · ')}</small></div></div>
-  <div class="fng"><label>Date et heure de rencontre<input type="datetime-local" data-k="dt" value="${esc(e.dt||'')}"></label><label>Nombre de rencontres<input type="number" min="0" inputmode="numeric" data-k="enc" value="${esc(e.enc||'')}"></label><label>Méthode de shasse<select data-k="hm">${hmOpts(e.hm,e.game,true)}</select></label><label>Lieu de capture<input data-k="place" value="${esc(e.place||'')}"></label></div></div>`}).join('');
+  <div class="fng"><label>Date et heure de rencontre<input type="datetime-local" data-k="dt" value="${esc(e.dt||'')}"></label><label>Nombre de rencontres<input type="number" min="0" inputmode="numeric" data-k="enc" value="${esc(encS(e))}"></label><label>Méthode de shasse<select data-k="hm">${hmOpts(e.hm,e.game,true)}</select></label><label>Lieu de capture<input data-k="place" value="${esc(e.place||'')}"></label></div></div>`}).join('');
   d.innerHTML=`<div class="dh"><h2>Compléter les infos</h2><button class="btn" style="margin-left:auto" data-act="close">Plus tard</button></div><div class="db"><p class="hint" style="margin-top:0">Ces informations ne sont pas dans la sauvegarde du jeu. Tout est facultatif : remplis ce que tu connais, tu pourras toujours revenir les modifier. Les statistiques n’utilisent que les nombres de rencontres que tu renseignes.</p>${all.length>1?`<div class="fnb"><span class="lb">Même méthode pour toutes :</span><select id="fbm"><option value="">—</option>${HM.map(h=>`<option>${esc(h[0])}</option>`).join('')}</select><button class="btn" data-act="finall2">Appliquer</button></div>`:''}${all.length>es.length?`<p class="hint">${es.length} premières captures sur ${all.length} : enregistre, puis rouvre pour continuer.</p>`:''}<div id="ff">${rows||'<p class="empty">Rien à compléter.</p>'}</div><div class="row" style="margin-top:16px;gap:10px"><button class="btn pri" data-act="finsave">Enregistrer</button><button class="btn" data-act="close">Passer</button></div></div>`;
   if(!d.open)d.showModal();d.querySelector('.db').scrollTop=0}
 
@@ -1128,6 +1128,7 @@ function head(){avUI();try{navSync()}catch(e){}
 /* ===== Filtres, tri, recherche ===== */
 let FIL={game:'',ball:'',hm:'',nat:'',sex:'',st:'',chk:'',miss:'',ty:''},SORT='num',fpOpen=false,MQG=0,TLD=false;
 const filOn=()=>Object.entries(FIL).some(([k,v])=>v&&k!=='ty'),anyF=()=>Object.values(FIL).some(Boolean),tyOk=id=>!FIL.ty||PT[id-1].includes(+FIL.ty);
+const encS=e=>+e.enc>=1?String(e.enc):'';/* rencontres à afficher : rien si vide ou 0 */
 const encOf=e=>{const n=hv(e.enc)?+e.enc:NaN;return n>=1?n:NaN};
 /* ===== Recherche : plusieurs mots (tous doivent correspondre), numéros « 025 » / « n°25 », fautes de frappe (« Tu voulais dire… »), menu sous la barre ===== */
 const PL=P.map(p=>plain(p[1]));let QT=[];
@@ -1427,7 +1428,7 @@ function entry(e){
   const low=sp!==cur,mid=low&&o!==cur,fin=P[sp-1][1];
   const sx=e.sex==='Mâle'?'<span class="sx m" title="Mâle">♂</span>':e.sex==='Femelle'?'<span class="sx f" title="Femelle">♀</span>':'';
   const tags=[`<span class="tys" style="margin:0">${tyOf(sp,e.game)}</span>`,e.nature&&`<span class="tag">${esc(e.nature)}${nat?` <em class="pl">+${SN[nat[0]]}</em> <em class="mi">−${SN[nat[1]]}</em>`:e.nature?' <em class="ne">neutre</em>':''}</span>`,!low&&e.ab&&`<span class="tag">${esc(e.ab)}</span>`,e.ball&&`<span class="tag">${bimg(e.ball)}${esc(BM[e.ball]||e.ball)}</span>`].filter(Boolean).join('');
-  const facts=mid?[]:[['Jeu',e.game],['Forme',FM[sp]?fmLab(sp,fmOf(e,sp)):''],['Shassé sur',e.og?e.og+' (transféré sur '+e.game+')':''],['Lieu de capture',e.place],['Date de rencontre',fmt(e.dt)],['Rencontres',e.enc],['Méthode de shasse',e.hm],['Capturé en tant que',o!==cur?P[o-1][1]:''],['Sauvegarde',svName(e.sv)],['Origine',e.tr?'Reçu par échange'+(e.ot?' (dresseur d’origine : '+e.ot+')':''):''],['Source',e.imp&&!e.tr&&!e.sv?'Fichier .sav'+(e.ot?' · dresseur '+e.ot:''):'']].filter(f=>hv(f[1])&&f[1]!=='');
+  const facts=mid?[]:[['Jeu',e.game],['Forme',FM[sp]?fmLab(sp,fmOf(e,sp)):''],['Shassé sur',e.og?e.og+' (transféré sur '+e.game+')':''],['Lieu de capture',e.place],['Date de rencontre',fmt(e.dt)],['Rencontres',encS(e)],['Méthode de shasse',e.hm],['Capturé en tant que',o!==cur?P[o-1][1]:''],['Sauvegarde',svName(e.sv)],['Origine',e.tr?'Reçu par échange'+(e.ot?' (dresseur d’origine : '+e.ot+')':''):''],['Source',e.imp&&!e.tr&&!e.sv?'Fichier .sav'+(e.ot?' · dresseur '+e.ot:''):'']].filter(f=>hv(f[1])&&f[1]!=='');
   let stats='';
   if(!low&&hasStats(e)){
     const lb=dv?['Exp. Stat','DV']:['EV','IV'],mxI=dv?15:31,mxE=dv?65535:252;
@@ -1738,7 +1739,7 @@ function form(e={},o=cur){
   <label>Talent<input name="ab" data-acl="abl" autocomplete="off" spellcheck="false" value="${esc(e.ab)}" placeholder="Choisir ou écrire"></label>
   <label id="nw"${NOAT.includes(e.game||lg)?' hidden':''}>Nature<select name="nature"><option value="">—</option>${natOpts(e.nature)}</select></label>
   <label>Surnom (facultatif)<input name="nick" maxlength="20" value="${esc(e.nick)}"></label>
-  <label>Nombre de rencontres (facultatif)<input type="number" name="enc" min="0" inputmode="numeric" value="${esc(e.enc)}"></label>
+  <label>Nombre de rencontres (facultatif)<input type="number" name="enc" min="0" inputmode="numeric" value="${esc(encS(e))}"></label>
   <label class="w"${desc(o).length?'':' hidden'}>Évolué en<select name="evo">${evSel(o,e.evo)}</select></label>
   <label class="w">Lieu de capture<input name="place" data-acl="lieu" autocomplete="off" spellcheck="false" value="${esc(e.place)}" placeholder="Choisir ou écrire (Route 1, Grotte Étincelante…)"></label>
   <label class="w">Méthode de shasse (facultatif)<select name="hm">${hmOpts(e.hm,e.game||lg,true)}</select></label>
@@ -1768,9 +1769,9 @@ document.addEventListener('click',ev=>{
     if(a0==='hdet')return dtOpen(h);if(a0==='dtoff')return dtStop(h.id,'Détection arrêtée.');if(a0==='dtpip')return dtPip();
     if(a0==='hedit')return openHunt(h);
     if(a0==='hdel'){if(t.dataset.ok){DS.forEach(d=>{if(d.h===h.id)d.on=0});DS=DS.filter(d=>d.h!==h.id);dtGc();delete DP[h.id];dtSave();HU=HU.filter(x=>x!==h);saveHU();render();return toast('Shasse supprimée.')}t.dataset.ok=1;t.textContent='Confirmer ?';return}
-    if(a0==='hfound'){const G=hG(h);if(G.length>1)return openFoundPick(h);if(h.run){h.ms=hTime(h);h.run=0;saveHU()}HUF=h.id;cur=h.sp;openDex(h.sp);return openForm({game:G[0],enc:String(h.n||0),hm:h.hm||'',dt:nowLocal(),fm:h.fm||''},h.sp)}
+    if(a0==='hfound'){const G=hG(h);if(G.length>1)return openFoundPick(h);if(h.run){h.ms=hTime(h);h.run=0;saveHU()}HUF=h.id;cur=h.sp;openDex(h.sp);return openForm({game:G[0],enc:h.n>0?String(h.n):'',hm:h.hm||'',dt:nowLocal(),fm:h.fm||''},h.sp)}
     if(!a0)return}
-   if(a0==='hfg'){const h2=HU.find(x=>x.id===t.dataset.hid),g=t.dataset.hg;if(!h2)return;$('#dlg2').close();if(h2.run){h2.ms=hTime(h2);h2.run=0;saveHU()}HUF=h2.id;cur=h2.sp;openDex(h2.sp);return openForm({game:g,enc:String(h2.n||0),hm:h2.hm||'',dt:nowLocal(),fm:h2.fm||''},h2.sp)}
+   if(a0==='hfg'){const h2=HU.find(x=>x.id===t.dataset.hid),g=t.dataset.hg;if(!h2)return;$('#dlg2').close();if(h2.run){h2.ms=hTime(h2);h2.run=0;saveHU()}HUF=h2.id;cur=h2.sp;openDex(h2.sp);return openForm({game:g,enc:h2.n>0?String(h2.n):'',hm:h2.hm||'',dt:nowLocal(),fm:h2.fm||''},h2.sp)}
    if(a0==='hnew')return openHunt($('#dlg').open&&cur?{sp:cur}:{});
    if(a0==='hstart'){const sp=+t.dataset.sp,ex=HU.find(x=>x.sp===sp);if(ex){view='hu';render();huSel(ex.id);return toast('Tu shasses déjà ce Pokémon : la voici dans « En cours ».')}return openHunt({sp})}}
   if(t.id==='stb')return openStats();
