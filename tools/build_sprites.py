@@ -23,7 +23,8 @@ def scan(dirs,back):
                 k=FORM.get((i,suf))
                 if not k:continue
                 key=f'{i}-{k}';pr=0
-            else:key=str(i);pr={None:0,'m':1,'f':2}[g]
+            elif g=='f':key=f'{i}-f';pr=0   # femelle différente du mâle (Pikachu queue en cœur…) : clé « n°-f »
+            else:key=str(i);pr={None:0,'m':1}[g]
             yield L,key,di,pr,d+n
 def proc(path):
     im=Image.open(path);fr=[];du=[]
