@@ -827,23 +827,16 @@ async function savDrop(svId){for(const x of await IDB.all('sav'))if(x.sv===svId)
    GCID = identifiant client OAuth (public), voir tools/google-drive/README.md. Vide = Drive désactivé. */
 const GCID='';
 const GD='https://www.googleapis.com/drive/v3/files',GU='https://www.googleapis.com/upload/drive/v3/files',DON='shinydex-drive',DSY='shinydex-dsync';
-const DRV={tok:'',exp:0,fid:{},busy:0,again:0,err:'',who:lss0('shinydex-dwho'),tc:null,ask:null};
+const DRV={tok:'',exp:0,busy:0,again:0,err:'',who:lss0('shinydex-dwho'),tc:null,ask:null};
 function lss0(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 const drvOn=()=>!!GCID&&lss0(DON)==='1',drvOk=()=>DRV.tok&&Date.now()<DRV.exp-60000;
 const drvSynced=()=>drvOn()&&lsn(DSY)>=lsn(MT);
 let gisP=null;const gis=()=>gisP||(gisP=new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=1;s.onload=()=>res();s.onerror=()=>{gisP=null;rej(new Error('Google injoignable'))};document.head.appendChild(s)}));
 /* demande d'accès : à appeler seulement depuis un clic (sinon le navigateur bloque la fenêtre Google) */
-function drvAuth(){return gis().then(()=>new Promise((res,rej)=>{DRV.ask={res,rej};if(!DRV.tc)DRV.tc=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:'https://www.googleapis.com/auth/drive.appdata',
+function drvAuth(){return gis().then(()=>new Promise((res,rej)=>{DRV.ask={res,rej};if(!DRV.tc)DRV.tc=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:'https://www.googleapis.com/auth/drive.file',
   callback:r=>{const a=DRV.ask;DRV.ask=null;if(r&&r.access_token){DRV.tok=r.access_token;DRV.exp=Date.now()+(+r.expires_in||3600)*1000;a&&a.res()}else a&&a.rej(new Error(r&&r.error||'refus'))},
   error_callback:e=>{const a=DRV.ask;DRV.ask=null;a&&a.rej(new Error(e&&e.type||'fermé'))}});DRV.tc.requestAccessToken({prompt:''})}))}
 async function gfetch(method,url,body,type){const r=await fetch(url,{method,headers:Object.assign({Authorization:'Bearer '+DRV.tok},type?{'Content-Type':type}:{}),body});if(r.status===401||r.status===403){DRV.tok='';throw new Error('auth')}if(!r.ok)throw new Error('Drive '+r.status);return r}
-async function dList(){const r=await gfetch('GET',GD+'?spaces=appDataFolder&pageSize=1000&fields=files(id,name)');DRV.fid={};((await r.json()).files||[]).forEach(f=>DRV.fid[f.name]=f.id);return DRV.fid}
-const dGet=async(name,bin)=>{const id=DRV.fid[name];if(!id)return null;const r=await gfetch('GET',GD+'/'+id+'?alt=media');return bin?r.arrayBuffer():r.json()};
-async function dPut(name,data,type){const b=data instanceof Blob?data:new Blob([data],{type});const id=DRV.fid[name];
-  if(id){await gfetch('PATCH',GU+'/'+id+'?uploadType=media',b,type);return}
-  const B='shinydex'+uid(),body=new Blob(['--'+B+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name,parents:['appDataFolder']})+'\r\n--'+B+'\r\nContent-Type: '+type+'\r\n\r\n',b,'\r\n--'+B+'--'],{type:'multipart/related; boundary='+B});
-  const r=await gfetch('POST',GU+'?uploadType=multipart&fields=id',body,'multipart/related; boundary='+B);DRV.fid[name]=(await r.json()).id}
-const dDel=async name=>{const id=DRV.fid[name];if(!id)return;await gfetch('DELETE',GD+'/'+id);delete DRV.fid[name]};
 let drvT=0;function drvSoon(){if(!drvOn())return;drvUI();clearTimeout(drvT);drvT=setTimeout(()=>drvSync(),3000)}
 /* synchronisation complète : données, points de restauration, fichiers .sav */
 async function drvSync(manual){
@@ -852,30 +845,68 @@ async function drvSync(manual){
   DRV.busy=1;DRV.err='';drvUI();
   try{await dList();
     if(!DRV.who){try{const r=await gfetch('GET','https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)');DRV.who=((await r.json()).user||{}).emailAddress||'';lss('shinydex-dwho',DRV.who)}catch(e){}}
-    const R=await dGet('shinydex-data.json'),dsy=lsn(DSY),mt=lsn(MT),loc=nCap(S)||SV.length||HU.length;
+    const R=await drvData(),dsy=lsn(DSY),mt=lsn(MT),loc=nCap(S)||SV.length||HU.length;
     const remNew=R&&R.t>dsy,locNew=!R||(dsy?mt>dsy:loc);
     if(R&&remNew&&locNew&&dsy===0&&JSON.stringify([R.S,R.SV,R.HU])===JSON.stringify([S,SV,HU])){lss(DSY,R.t);lss(MT,R.t)}
     else if(R&&remNew&&locNew&&(dsy||loc)){DRV.busy=0;return drvConflict(R)}
     else if(R&&remNew){await rpTake('Avant la récupération depuis Google Drive');setAll(R.S,R.SV,R.HU);lss(DSY,R.t);lss(MT,R.t);render();toast('Données récupérées depuis Google Drive.')}
-    else if(locNew){const t=mt||Date.now();await dPut('shinydex-data.json',JSON.stringify({v:1,t,S,SV,HU}),'application/json');lss(DSY,t);lss(MT,t)}
+    else if(locNew){const t=mt||Date.now();await drvPush(t);lss(DSY,t);lss(MT,t)}
     await drvExtras();DRV.ses=1;
   }catch(e){DRV.err=e.message==='auth'?'':'Synchronisation impossible pour l’instant ('+e.message+').'}
   DRV.busy=0;drvUI();head();if(DRV.again){DRV.again=0;drvSoon()}}
+/* Dossier visible « ShinyDex » dans Mon Drive (droit drive.file : l'appli ne voit que ce qu'elle a créé).
+   Chaque élément est reconnu par ses appProperties (k = rôle, id = identifiant), pas par son nom : on peut le renommer ou le déplacer. */
+const DLG=(navigator.language||'fr').toLowerCase().startsWith('fr')?{root:'ShinyDex',data:'Mes données ShinyDex.json',rp:'Points de restauration',sv:'Parties',read:'À lire.txt',
+  txt:'Ce dossier est géré par ShinyDex.\n\n• « Mes données ShinyDex.json » : toutes tes captures, tes parties et tes shasses en cours. ShinyDex le met à jour tout seul.\n• « Points de restauration » : une copie de tes données avant chaque action risquée (les 10 dernières). On y revient depuis ShinyDex › Sauvegardes › Points de restauration.\n• « Parties » : un dossier par partie, avec les 5 derniers fichiers .sav importés.\n\nTu peux renommer ou déplacer ce dossier. Évite de modifier ou de supprimer les fichiers à la main : ShinyDex les recrée ou les met à jour à la prochaine synchronisation.\n'}
+ :{root:'ShinyDex',data:'My ShinyDex data.json',rp:'Restore points',sv:'Game saves',read:'Read me.txt',
+  txt:'This folder is managed by ShinyDex.\n\n• "My ShinyDex data.json": all your catches, game saves and ongoing hunts, updated automatically.\n• "Restore points": a copy of your data before each risky action (last 10).\n• "Game saves": one folder per game save, with the last 5 imported .sav files.\n\nYou can rename or move this folder. Avoid editing or deleting the files by hand.\n'};
+const fnSafe=s=>String(s||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\s+/g,' ').trim().slice(0,110)||'?';
+const stamp=t=>{const d=new Date(+t),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}h${p(d.getMinutes())}`};
+const FOLDER='application/vnd.google-apps.folder';let DF=[];
+async function dList(){const out=[];let pt='';do{const r=await gfetch('GET',GD+'?q='+encodeURIComponent('trashed=false')+'&spaces=drive&pageSize=1000&fields=nextPageToken,files(id,name,parents,appProperties)'+(pt?'&pageToken='+encodeURIComponent(pt):''));const j=await r.json();out.push(...(j.files||[]));pt=j.nextPageToken||''}while(pt);
+  DF=out.filter(f=>f.appProperties&&f.appProperties.k);return DF}
+const ap=f=>f.appProperties||{},dAll=k=>DF.filter(f=>ap(f).k===k),dOne=(k,id)=>DF.find(f=>ap(f).k===k&&(id===undefined||ap(f).id===id));
+const FLD='id,name,parents,appProperties';
+async function dCreate(meta,data,type){let r;if(data===undefined)r=await gfetch('POST',GD+'?fields='+FLD,JSON.stringify(meta),'application/json');
+  else{const b=data instanceof Blob?data:new Blob([data],{type}),B='shinydex'+uid(),body=new Blob(['--'+B+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+B+'\r\nContent-Type: '+type+'\r\n\r\n',b,'\r\n--'+B+'--'],{type:'multipart/related; boundary='+B});
+    r=await gfetch('POST',GU+'?uploadType=multipart&fields='+FLD,body,'multipart/related; boundary='+B)}
+  const f=await r.json();DF.push(f);return f}
+async function dUpdate(f,meta,data,type){if(data!==undefined){const b=data instanceof Blob?data:new Blob([data],{type});await gfetch('PATCH',GU+'/'+f.id+'?uploadType=media',b,type)}
+  if(meta){const r=await gfetch('PATCH',GD+'/'+f.id+'?fields='+FLD,JSON.stringify(meta),'application/json');Object.assign(f,await r.json())}}
+async function dTrash(f){await gfetch('PATCH',GD+'/'+f.id,JSON.stringify({trashed:true}),'application/json');DF=DF.filter(x=>x!==f)}
+const dRead=async(f,bin)=>{const r=await gfetch('GET',GD+'/'+f.id+'?alt=media');return bin?r.arrayBuffer():r.json()};
+/* dossier ShinyDex et sous-dossiers (recréés s'ils ont été supprimés) */
+async function dDir(k,name,parent,id){let f=dOne(k,id);if(!f)f=await dCreate({name,mimeType:FOLDER,parents:parent?[parent.id]:undefined,appProperties:Object.assign({k},id?{id,nm:name}:{})});
+  else if(id&&ap(f).nm!==name)await dUpdate(f,{name,appProperties:{nm:name}});return f}
+async function dRoot(){const root=await dDir('root',DLG.root);lss('shinydex-droot',root.id);if(!dOne('readme'))await dCreate({name:DLG.read,parents:[root.id],appProperties:{k:'readme'}},DLG.txt,'text/plain');return root}
+async function drvData(){const f=dOne('data');if(!f)return null;const R=await dRead(f);R.t=+R.t||+ap(f).t||0;return R}
+async function drvPush(t){const root=await dRoot(),f=dOne('data'),body=JSON.stringify({v:1,t,S,SV,HU});
+  if(f)await dUpdate(f,{appProperties:{t:String(t)}},body,'application/json');else await dCreate({name:DLG.data,parents:[root.id],appProperties:{k:'data',t:String(t)}},body,'application/json')}
 async function drvExtras(){
-  /* points de restauration : union des deux côtés, 10 plus récents */
-  const rr=(await dGet('shinydex-points.json'))||[],lr=await IDB.all('rp'),m=new Map();[...rr,...lr].forEach(x=>m.set(x.id,x));const keepRP=[...m.values()].sort((a,b)=>b.t-a.t).slice(0,RPMAX),ks=new Set(keepRP.map(x=>x.id));
-  for(const x of lr)if(!ks.has(x.id))await IDB.del('rp',x.id);for(const x of keepRP)if(!lr.some(y=>y.id===x.id))await IDB.put('rp',x);
-  if(JSON.stringify(rr.map(x=>x.id))!==JSON.stringify(keepRP.map(x=>x.id)))await dPut('shinydex-points.json',JSON.stringify(keepRP),'application/json');
-  /* .sav : index + un fichier par import ; 5 par partie, parties supprimées oubliées */
-  const ri=(await dGet('shinydex-savs.json'))||[],ls=await IDB.all('sav'),idx=new Map();ri.forEach(x=>idx.set(x.id,x));ls.forEach(x=>{const{buf,...meta}=x;idx.set(x.id,meta)});
-  const live=new Set(SV.map(s=>s.id)),by={};[...idx.values()].filter(x=>live.has(x.sv)).sort((a,b)=>b.t-a.t).forEach(x=>{(by[x.sv]=by[x.sv]||[]).length<SAVMAX&&by[x.sv].push(x)});
-  const fin=Object.values(by).flat(),fs=new Set(fin.map(x=>x.id));
-  for(const x of ls)if(!fs.has(x.id))await IDB.del('sav',x.id);
-  for(const x of fin){const l=ls.find(y=>y.id===x.id),f='sav-'+x.id+'.sav';
-    if(l&&!DRV.fid[f])await dPut(f,new Blob([l.buf]),'application/octet-stream');
-    if(!l&&DRV.fid[f]){const buf=await dGet(f,1);await IDB.put('sav',Object.assign({},x,{buf}))}}
-  for(const n of Object.keys(DRV.fid))if(/^sav-.+\.sav$/.test(n)&&!fs.has(n.slice(4,-4)))await dDel(n);
-  if(JSON.stringify(ri)!==JSON.stringify(fin))await dPut('shinydex-savs.json',JSON.stringify(fin),'application/json')}
+  const root=await dRoot();
+  /* points de restauration : un fichier .json par point, 10 plus récents des deux côtés */
+  const rpd=await dDir('rpdir',DLG.rp,root),rr=dAll('rp'),lr=await IDB.all('rp'),T=new Map();
+  rr.forEach(f=>T.set(ap(f).id,{id:ap(f).id,t:+ap(f).t,f}));lr.forEach(x=>T.set(x.id,Object.assign(T.get(x.id)||{},{id:x.id,t:x.t,l:x})));
+  const keep=[...T.values()].sort((a,b)=>b.t-a.t).slice(0,RPMAX),ks=new Set(keep.map(x=>x.id));
+  for(const x of lr)if(!ks.has(x.id))await IDB.del('rp',x.id);
+  for(const f of rr)if(!ks.has(ap(f).id))await dTrash(f);
+  for(const x of keep){if(!x.l&&x.f)await IDB.put('rp',await dRead(x.f));
+    if(x.l&&!x.f)await dCreate({name:fnSafe(stamp(x.t)+' - '+x.l.lab)+'.json',parents:[rpd.id],appProperties:{k:'rp',id:x.id,t:String(x.t)}},JSON.stringify(x.l),'application/json')}
+  /* parties : un dossier par partie (nommé comme la partie), les 5 derniers .sav dedans */
+  const svd=await dDir('svdir',DLG.sv,root),live=new Map(SV.map(s=>[s.id,s]));
+  for(const f of dAll('part'))if(!live.has(ap(f).id))await dTrash(f);
+  const rs=dAll('sav'),ls=await IDB.all('sav'),U=new Map();
+  rs.forEach(f=>{const a=ap(f);U.set(a.id,{id:a.id,sv:a.sv,t:+a.t,f})});ls.forEach(x=>U.set(x.id,Object.assign(U.get(x.id)||{},{id:x.id,sv:x.sv,t:Math.max(x.t,(U.get(x.id)||{}).t||0),l:x})));
+  const by={};[...U.values()].filter(x=>live.has(x.sv)).sort((a,b)=>b.t-a.t).forEach(x=>{const L=by[x.sv]=by[x.sv]||[];if(L.length<SAVMAX)L.push(x)});
+  const ks2=new Set(Object.values(by).flat().map(x=>x.id));
+  for(const x of ls)if(!ks2.has(x.id))await IDB.del('sav',x.id);
+  for(const f of rs)if(!ks2.has(ap(f).id))await dTrash(f);
+  for(const [svId,L] of Object.entries(by)){const s=live.get(svId),pd=await dDir('part',fnSafe(s.name),svd,svId);
+    for(const x of L){const nm=x.l?fnSafe(stamp(x.t)+' - '+x.l.name):'',meta=x.l?{k:'sav',id:x.id,sv:svId,t:String(x.t),nm:x.l.name.slice(0,60),sh:String(x.l.sh),add:String(x.l.add),h:(x.l.h||'').slice(0,16),size:String(x.l.size)}:null;
+      if(x.l&&!x.f)await dCreate({name:nm,parents:[pd.id],appProperties:meta},new Blob([x.l.buf]),'application/octet-stream');
+      else if(!x.l&&x.f){const a=ap(x.f);await IDB.put('sav',{id:x.id,sv:svId,t:+a.t,name:a.nm||x.f.name,sh:+a.sh||0,add:+a.add||0,h:a.h||'',size:+a.size||0,buf:await dRead(x.f,1)})}
+      else if(x.l&&x.f){if(+ap(x.f).t!==x.l.t)await dUpdate(x.f,{name:nm,appProperties:{t:String(x.l.t),sh:String(x.l.sh),add:String(x.l.add)}});
+        if(!(x.f.parents||[]).includes(pd.id))await gfetch('PATCH',GD+'/'+x.f.id+'?addParents='+pd.id+'&removeParents='+(x.f.parents||[]).join(','),'{}','application/json')}}}}
 function drvConflict(R){const d=$('#dlg2');
   d.innerHTML=`<div class="dh"><h2>Quelles données garder ?</h2></div><div class="db"><p style="margin-top:0">Les données de cet appareil et celles de ton Google Drive sont différentes. Choisis celles à garder : les autres seront remplacées, mais un <b>point de restauration</b> est créé avant, pour pouvoir revenir en arrière.</p>
   <div class="dcf"><div class="pn"><h3>Google Drive</h3><p><b>${nCap(R.S)}</b> capture${nCap(R.S)>1?'s':''} · ${(R.HU||[]).length} shasse${(R.HU||[]).length>1?'s':''} en cours<br><small>modifié le ${fmtDT(R.t)}</small></p><button class="btn pri" data-act="dcfd">Garder Google Drive</button></div>
@@ -886,13 +917,13 @@ async function drvPick(remote){const R=DRV.cf;DRV.cf=null;$('#dlg2').close();if(
   else{await IDB.put('rp',{id:uid(),t:Date.now(),lab:'Données de Google Drive avant leur remplacement',n:nCap(R.S),h:(R.HU||[]).length,S:JSON.stringify(R.S||{}),SV:JSON.stringify(R.SV||[]),HU:JSON.stringify(R.HU||[])});lss(DSY,R.t);lss(MT,Date.now());toast('Données de cet appareil gardées.')}
   drvSync()}
 async function drvConnect(){if(!GCID)return;try{await drvAuth()}catch(e){DRV.err='Connexion à Google refusée ou fenêtre fermée.';return backup()}lss(DON,'1');lss(DSY,0);DRV.who='';await drvSync();backup();toast('Google Drive connecté.')}
-function drvOff(){try{if(DRV.tok&&window.google)google.accounts.oauth2.revoke(DRV.tok,()=>{})}catch(e){}DRV.tok='';DRV.who='';lss(DON,'0');lss(DSY,0);lss('shinydex-dwho','');drvUI();head();backup();toast('Google Drive déconnecté. Tes données restent dans ce navigateur et dans ton Drive.')}
+function drvOff(){try{if(DRV.tok&&window.google)google.accounts.oauth2.revoke(DRV.tok,()=>{})}catch(e){}DRV.tok='';DRV.who='';lss(DON,'0');lss(DSY,0);lss('shinydex-dwho','');lss('shinydex-droot','');drvUI();head();backup();toast('Google Drive déconnecté. Tes données restent dans ce navigateur et dans ton Drive.')}
 /* bouton de l'en-tête : visible seulement s'il faut se reconnecter (le jeton Google dure 1 h) */
 function drvUI(){const b=$('#drv');if(!b)return;const need=drvOn()&&!DRV.busy&&!drvOk()&&(!DRV.ses||!drvSynced());b.hidden=!need&&!(drvOn()&&DRV.err);b.textContent=DRV.err?'☁ Drive : erreur':'☁ Synchroniser Drive';b.title=DRV.err||'Clique pour synchroniser tes données avec Google Drive (Google demande de reconfirmer l’accès environ une fois par heure).'}
 function drvBox(){
   if(!GCID)return `<div class="pn drb"><h3>☁ Google Drive</h3><p class="hint" style="margin:0">Bientôt : l’enregistrement automatique de tes données dans ton Google Drive, pour les retrouver sur tous tes appareils.</p></div>`;
-  if(!drvOn())return `<div class="pn drb"><h3>☁ Google Drive</h3><p style="margin:0 0 10px">Enregistre automatiquement tes données (captures, shasses, points de restauration et fichiers .sav gardés) dans ton Google Drive, pour les retrouver sur un autre navigateur, un téléphone ou un nouvel ordinateur. Elles vont dans un dossier caché réservé à ShinyDex : l’appli ne voit pas tes autres fichiers.</p>${DRV.err?`<p class="msg" style="color:var(--bad)">${esc(DRV.err)}</p>`:''}<button class="btn pri" data-act="drvon">Connecter mon Google Drive</button></div>`;
-  return `<div class="pn drb on"><h3>☁ Google Drive · connecté</h3><p style="margin:0 0 10px">${DRV.who?'Compte <b>'+esc(DRV.who)+'</b><br>':''}${DRV.busy?'Synchronisation en cours…':drvSynced()?'✓ Tout est enregistré dans ton Drive'+(lsn(DSY)?' (dernière modification : '+fmtDT(lsn(DSY))+')':'')+'.':'Des modifications attendent d’être envoyées.'}${DRV.err?`<br><span style="color:var(--bad)">${esc(DRV.err)}</span>`:''}</p><p class="hint" style="margin:0 0 10px">Google demande de reconfirmer l’accès environ une fois par heure : s’il le faut, un bouton « ☁ Synchroniser Drive » apparaît en haut de la page.</p><div class="row" style="gap:10px"><button class="btn" data-act="drvsync">Synchroniser maintenant</button><button class="btn" data-act="drvoff">Déconnecter</button></div></div>`}
+  if(!drvOn())return `<div class="pn drb"><h3>☁ Google Drive</h3><p style="margin:0 0 10px">Enregistre automatiquement tes données (captures, shasses, points de restauration et fichiers .sav gardés) dans ton Google Drive, pour les retrouver sur un autre navigateur, un téléphone ou un nouvel ordinateur. Elles sont rangées dans un dossier « ShinyDex » de ton Drive (tes données, tes points de restauration, et un dossier par partie avec ses fichiers .sav). ShinyDex ne voit que ce dossier, pas tes autres fichiers.</p>${DRV.err?`<p class="msg" style="color:var(--bad)">${esc(DRV.err)}</p>`:''}<button class="btn pri" data-act="drvon">Connecter mon Google Drive</button></div>`;
+  return `<div class="pn drb on"><h3>☁ Google Drive · connecté</h3><p style="margin:0 0 10px">${DRV.who?'Compte <b>'+esc(DRV.who)+'</b><br>':''}${DRV.busy?'Synchronisation en cours…':drvSynced()?'✓ Tout est enregistré dans ton Drive'+(lsn(DSY)?' (dernière modification : '+fmtDT(lsn(DSY))+')':'')+'.':'Des modifications attendent d’être envoyées.'}${DRV.err?`<br><span style="color:var(--bad)">${esc(DRV.err)}</span>`:''}</p><p class="hint" style="margin:0 0 10px">Google demande de reconfirmer l’accès environ une fois par heure : s’il le faut, un bouton « ☁ Synchroniser Drive » apparaît en haut de la page.</p><div class="row" style="gap:10px"><button class="btn" data-act="drvsync">Synchroniser maintenant</button>${lss0('shinydex-droot')?`<a class="btn" href="https://drive.google.com/drive/folders/${encodeURIComponent(lss0('shinydex-droot'))}" target="_blank" rel="noopener">Ouvrir le dossier ShinyDex</a>`:''}<button class="btn" data-act="drvoff">Déconnecter</button></div></div>`}
 
 /* ===== Fenêtre « Sauvegardes » : 3 onglets ===== */
 const svTabs=c=>`<div class="svt">${[['bk','Mes données ShinyDex'],['rp','Points de restauration'],['sv','Mes parties (.sav)'+(SV.length?' · '+SV.length:'')]].map(([k,l])=>`<button class="chip" data-act="svtab" data-t="${k}" aria-pressed="${k===c}">${esc(l)}</button>`).join('')}</div>`;

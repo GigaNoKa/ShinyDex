@@ -2,17 +2,20 @@ const {chromium}=require('playwright');const fs=require('fs');const D=require('o
 const store=new Map();let nid=0;const log=[];
 async function drive(route){const req=route.request(),u=new URL(req.url()),m=req.method();log.push(m+' '+u.pathname.replace(/\/files\/[^/]+/,'/files/ID'));
   const json=o=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(o)});
+  const pub=(id,f)=>({id,name:f.name,parents:f.parents,appProperties:f.appProperties});
   if(u.pathname.endsWith('/about'))return json({user:{emailAddress:'test@exemple.fr'}});
-  let mm=u.pathname.match(/\/files\/([^/]+)$/);
-  if(m==='GET'&&!mm)return json({files:[...store].map(([id,f])=>({id,name:f.name}))});
+  const mm=u.pathname.match(/\/files\/([^/]+)$/),up=u.pathname.includes('/upload/'),buf=req.postDataBuffer()||Buffer.alloc(0);
+  if(m==='GET'&&!mm)return json({files:[...store].filter(([,f])=>!f.trashed&&!(f.parents||[]).some(p=>store.get(p)&&store.get(p).trashed)).map(([id,f])=>pub(id,f))});
   if(m==='GET'&&mm){const f=store.get(mm[1]);return f?route.fulfill({status:200,body:f.data}):route.fulfill({status:404})}
-  if(m==='DELETE'){store.delete(mm[1]);return route.fulfill({status:204})}
-  const buf=req.postDataBuffer()||Buffer.alloc(0);
-  if(m==='PATCH'){store.get(mm[1]).data=buf;return json({id:mm[1]})}
+  if(m==='PATCH'&&up){store.get(mm[1]).data=buf;return json({id:mm[1]})}
+  if(m==='PATCH'){const f=store.get(mm[1]),b=JSON.parse(buf.toString()||'{}');if(b.name)f.name=b.name;if(b.trashed)f.trashed=true;if(b.appProperties)f.appProperties=Object.assign({},f.appProperties,b.appProperties);
+    const ad=u.searchParams.get('addParents'),rm=u.searchParams.get('removeParents');if(ad){f.parents=(f.parents||[]).filter(p=>!(rm||'').split(',').includes(p)).concat(ad)}return json(pub(mm[1],f))}
+  if(m==='POST'&&!up){const b=JSON.parse(buf.toString()),id='f'+(++nid);store.set(id,{name:b.name,parents:b.parents||['root'],appProperties:b.appProperties,data:Buffer.alloc(0)});return json(pub(id,store.get(id)))}
   if(m==='POST'){const ct=req.headers()['content-type'],B='--'+ct.split('boundary=')[1];const p1=buf.indexOf(B),h1=buf.indexOf('\r\n\r\n',p1)+4,p2=buf.indexOf(B,h1),meta=JSON.parse(buf.slice(h1,p2-2).toString()),h2=buf.indexOf('\r\n\r\n',p2)+4,end=buf.lastIndexOf('\r\n'+B+'--');
-    const id='f'+(++nid);store.set(id,{name:meta.name,data:buf.slice(h2,end)});return json({id})}
+    const id='f'+(++nid);store.set(id,{name:meta.name,parents:meta.parents||['root'],appProperties:meta.appProperties,data:buf.slice(h2,end)});return json(pub(id,store.get(id)))}
   route.fulfill({status:400})}
-async function dev(b,name){const ctx=await b.newContext({viewport:{width:1300,height:950},colorScheme:'dark'});
+const tree=(p='root',ind='')=>[...store].filter(([,f])=>!f.trashed&&(f.parents||[])[0]===p).map(([id,f])=>ind+(f.data.length||!f.appProperties||f.appProperties.k==='readme'||f.appProperties.k==='data'||f.appProperties.k==='rp'||f.appProperties.k==='sav'?'📄 ':'📁 ')+f.name+'\n'+tree(id,ind+'   ')).join('');
+async function dev(b,name){const ctx=await b.newContext({viewport:{width:1300,height:950},colorScheme:'dark',locale:process.env.LOC||'fr-FR'});
   await ctx.addInitScript(()=>{window.google={accounts:{oauth2:{initTokenClient:o=>({requestAccessToken:()=>setTimeout(()=>o.callback({access_token:'TOK',expires_in:3600}),20)}),revoke:(t,c)=>c&&c()}}}});
   await ctx.route('https://www.googleapis.com/**',drive);
   await ctx.route('http://localhost:8000/',async r=>{const res=await r.fetch();let t=await res.text();t=t.replace("const GCID='';","const GCID='test.apps.googleusercontent.com';");r.fulfill({response:res,body:t})});
@@ -25,7 +28,7 @@ const st=pg=>pg.evaluate(()=>({caps:nCap(S),names:Object.keys(S),dsy:+localStora
  await A.evaluate(async()=>{const buf=new Uint8Array(1000);buf[3]=9;IMP={buf:buf.buffer,fname:'crystal.sav',mons:[{shiny:true}],sel:[]};await savKeep('s1');await rpTake('Point de test')});
  await A.click('#sb');await A.waitForTimeout(300);await A.screenshot({path:D+'d1.png'});
  await A.click('[data-act="drvon"]');await A.waitForTimeout(1500);await A.screenshot({path:D+'d2.png'});
- console.log('A connected',await st(A),[...store.values()].map(f=>f.name+':'+f.data.length));
+ console.log('A connected',await st(A));console.log(tree());
  const B=await dev(b,'B');await B.goto('http://localhost:8000/');await B.waitForTimeout(1000);
  await B.click('#sb');await B.click('[data-act="drvon"]');await B.waitForTimeout(1500);
  console.log('B after connect',await st(B),await B.evaluate(async()=>[(await IDB.all('sav')).length,(await IDB.all('rp')).length]));
@@ -40,4 +43,4 @@ const st=pg=>pg.evaluate(()=>({caps:nCap(S),names:Object.keys(S),dsy:+localStora
  await A.click('#drv');await A.waitForTimeout(1500);await A.screenshot({path:D+'d4.png'});
  await A.click('[data-act="dcfd"]');await A.waitForTimeout(2000);console.log('A keeps drive',await st(A));
  await A.click('#sb');await A.click('[data-t="rp"]');await A.waitForTimeout(400);console.log(await A.$$eval('.rpi',e=>e.map(x=>x.innerText.split('\n').slice(0,2).join(' / '))));
- console.log(A.E,B.E,log.length);await b.close()})()
+ console.log(tree());await A.evaluate(()=>{SV[0].name='Cristal – partie 2';saveSV()});await A.waitForTimeout(4000);console.log(tree());console.log(A.E,B.E,log.length);await b.close()})()
