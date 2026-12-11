@@ -767,9 +767,15 @@ try{addEventListener('DOMContentLoaded',()=>{avFit();const h=document.querySelec
 function avUI(){const on=!!AV;document.querySelectorAll('.av').forEach(b=>{b.classList.toggle('on',on);b.title=on?'Ta photo de profil : clique pour la changer':'Ajouter une photo de profil';const i=b.querySelector('img');if(i){i.hidden=!on;if(on)i.src=AV;else i.removeAttribute('src')}})}
 function setAV(v,quiet){v=clAV(v);if(v===AV)return;AV=v;lss('shinydex-avatar',v);if(!quiet){lss(MT,Date.now());drvSoon()}avUI()}
 async function avLoad(f){if(!f)return;if(!/^image\//.test(f.type)||f.size>20e6)return toast('Choisis une image (JPEG, PNG, WebP…).');
-  try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const w=im.naturalWidth,h=im.naturalHeight,c=Math.min(w,h),N=256,cv=document.createElement('canvas');cv.width=cv.height=N;
-    const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,(w-c)/2,(h-c)/2,c,c,0,0,N,N);URL.revokeObjectURL(u);
-    let d=cv.toDataURL('image/webp',.85);if(!d.startsWith('data:image/webp'))d=cv.toDataURL('image/jpeg',.88);setAV(d);toast('Photo de profil enregistrée.')}catch(e){toast('Impossible de lire cette image.')}}
+  try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();URL.revokeObjectURL(u);const w=im.naturalWidth,h=im.naturalHeight,N=256;
+    /* image avec transparence (sprite PNG…) : on enlève les bords vides, puis on la centre entière avec une marge ; sinon recadrage carré au centre */
+    const t=document.createElement('canvas');t.width=w;t.height=h;const tg=t.getContext('2d',{willReadFrequently:true});tg.drawImage(im,0,0);
+    let al=false,x0=w,y0=h,x1=-1,y1=-1;try{const d=tg.getImageData(0,0,w,h).data;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=d[(y*w+x)*4+3];if(a<250)al=true;if(a>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}}catch(e){}
+    const cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d');
+    if(al&&x1>=0){const bw=x1-x0+1,bh=y1-y0+1,m=Math.round(N*.12),px=Math.max(bw,bh)<=160,s0=Math.min((N-2*m)/bw,(N-2*m)/bh),sc=px&&s0>=1?Math.floor(s0):s0,dw=Math.round(bw*sc),dh=Math.round(bh*sc);
+      g.imageSmoothingEnabled=!px;if(!px)g.imageSmoothingQuality='high';g.drawImage(t,x0,y0,bw,bh,Math.round((N-dw)/2),Math.round((N-dh)/2),dw,dh)}
+    else{const c=Math.min(w,h);g.imageSmoothingQuality='high';g.drawImage(im,(w-c)/2,(h-c)/2,c,c,0,0,N,N)}
+    let d=cv.toDataURL('image/webp',al?.92:.85);if(!d.startsWith('data:image/webp'))d=al?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',.88);setAV(d);toast('Photo de profil enregistrée.')}catch(e){toast('Impossible de lire cette image.')}}
 /* sélecteur de fichier créé à la volée : marche aussi quand une fenêtre est ouverte (le reste de la page est alors inactif) */
 function avPick(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>avLoad(i.files[0]).then(()=>{const d=$('#dlg');if(d.open&&d.querySelector('[data-act="avpick"]'))backup()});i.click()}
 let PS=(()=>{try{return clPS(localStorage.getItem('shinydex-pseudo')||'')}catch(e){return ''}})();
