@@ -66,10 +66,13 @@ for kind,pfx,back in (('FR','z',False),('BR','b',True)):
                 if (L,k) in pool:sel[g][k]=(L,k);break
         miss=[i for i in range(1,494) if str(i) not in sel[g]];assert not miss,(kind,g,miss)
     used=sorted({v for t in sel.values() for v in t.values()},key=lambda v:(v[0],int(v[1].split('-')[0]),v[1]))
-    packs=collections.defaultdict(bytearray);idx={}
+    packs=collections.defaultdict(bytearray);idx={};seen={};dup=0
     for (L,k) in used:
-        b=proc(pool[(L,k)]);pk=f'{pfx}{L}{int(k.split("-")[0])//40}';idx[(L,k)]=[pk,len(packs[pk]),len(b)];packs[pk]+=b
+        b=proc(pool[(L,k)])
+        if b in seen:idx[(L,k)]=seen[b];dup+=1;continue   # image identique déjà rangée (ex. femelle = mâle) : on la réutilise, pas de doublon
+        pk=f'{pfx}{L}{int(k.split("-")[0])//40}';idx[(L,k)]=seen[b]=[pk,len(packs[pk]),len(b)];packs[pk]+=b
+    print(kind,dup,'doublons évités')
     for pk,b in packs.items():open(os.path.join(OUT,f'{pk}.png'),'wb').write(b)
-    TAB[kind]={g:{k:idx[v] for k,v in t.items()} for g,t in sel.items()}
+    TAB[kind]={g:{k:idx[v] for k,v in t.items() if not (k.endswith('-f') and idx[v]==idx.get(t.get(k[:-2])))} for g,t in sel.items()}
     print(kind,len(packs),'packs',sum(len(b) for b in packs.values())/1e6,'MB')
 json.dump(TAB,open('tables.json','w'),separators=(',',':'))   # a injecter dans docs/index.html avec inject_tables.py
