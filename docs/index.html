@@ -83,7 +83,7 @@ img{image-rendering:pixelated}.hsp{position:relative;outline:0}.hsp img{image-re
 @media (max-width:480px){.sg{grid-template-columns:repeat(3,1fr)}}
 .mvg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mv{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;margin:6px 4px 0 0;background:var(--bg)}
 .mvt{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.mva{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}.mva input{width:auto}
-.svb{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;background:var(--bg);line-height:1.5}.svb.ok{background:var(--accbg);border-color:transparent}.svb input{margin-top:6px;width:100%}
+.svb{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;background:var(--bg);line-height:1.5}.svb.ok{background:var(--accbg);border-color:transparent}.svb input{margin-top:6px;width:100%}.svp{display:block;margin-top:10px;font-size:13px;color:var(--mut)}.svp select{display:block;width:100%;margin-top:4px}
 .svc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--bg)}.svn{font-weight:700;font-size:16px;width:100%;margin-bottom:6px}.svm{font-size:13px;color:var(--mut);line-height:1.5}
 #svs{border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);padding:6px 12px;font:inherit;font-size:14px}
 .imp{display:flex;flex-direction:row;color:var(--ink);gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;cursor:pointer}.imp input{width:auto}.imp small{color:var(--mut)}
@@ -630,7 +630,7 @@ function parseG3(buf){
   const ks=Object.keys(slots);if(!ks.length)throw new Error('Aucune sauvegarde valide dans ce fichier (checksums incorrects). Le fichier est peut-être abîmé ou ce n’est pas une sauvegarde de 3e génération.');
   const {S,idx}=slots[ks.sort((a,b)=>slots[b].idx-slots[a].idx)[0]];
   const gc=dv.getUint32(S[0]+0xAC,true),game=gc===0?'RS':gc===1?'FRLG':'E';
-  const info={game:game==='RS'?'Rubis / Saphir':game==='FRLG'?'Rouge Feu / Vert Feuille':'Émeraude',ot:txt3(u8.subarray(S[0],S[0]+7)),tid:dv.getUint16(S[0]+0x0A,true),sid:dv.getUint16(S[0]+0x0C,true),index:idx};
+  const info={game:game==='RS'?'Rubis / Saphir':game==='FRLG'?'Rouge Feu / Vert Feuille':'Émeraude',ot:txt3(u8.subarray(S[0],S[0]+7)),tid:dv.getUint16(S[0]+0x0A,true),sid:dv.getUint16(S[0]+0x0C,true),index:idx,pt:dv.getUint16(S[0]+0x0E,true)*60+dv.getUint8(S[0]+0x10)};
   const mons=[],po=game==='FRLG'?0x34:0x234,pc0=game==='FRLG'?0x38:0x238,n=Math.min(dv.getUint32(S[1]+po,true),6);
   for(let i=0;i<n;i++){const m=parsePk3(u8.subarray(S[1]+pc0+i*100,S[1]+pc0+i*100+100),true);if(m){m.where='Équipe';mons.push(m)}}
   const pc=new Uint8Array(33744);let p=0;for(let id=5;id<=13;id++){pc.set(u8.subarray(S[id],S[id]+SZ[id]),p);p+=SZ[id]}
@@ -724,17 +724,24 @@ function openImport(){
   d.showModal()}
 let PS=(()=>{try{return localStorage.getItem('shinydex-pseudo')||''}catch(e){return ''}})();
 const svDef=(i,ps=PS)=>i.game.split(' / ')[0]+' – '+(ps||i.ot)+' (ID '+String(i.tid).padStart(5,'0')+')',svFp=i=>`g3|${i.game}|${i.tid}|${i.sid}|${i.ot}`,own=(m,i)=>m.tid===i.tid&&m.sid===i.sid;
-function svFind(){const{info,mons}=IMP,fp=svFp(info);let s=SV.find(x=>x.fp===fp);
+/* Plusieurs parties peuvent avoir le même dresseur (même nom, même ID) : en Rubis/Saphir avec une pile de cartouche vide, chaque nouvelle partie reçoit le même ID.
+   On propose la partie la plus récente, ou « nouvelle » si le temps de jeu est plus court qu'au dernier import ; l'utilisateur peut changer (IMP.svPick). */
+function svFind(){const{info,mons}=IMP,fp=svFp(info),C=SV.filter(x=>x.fp===fp).sort((a,b)=>(b.last||0)-(a.last||0));
+  if(IMP.svPick===undefined)IMP.svPick=C.length&&!(info.pt!=null&&C[0].pt!=null&&info.pt<C[0].pt)?C[0].id:(C.length?'new':'');
+  let s=IMP.svPick==='new'?null:C.find(x=>x.id===IMP.svPick)||null;
   const keys=new Set(mons.filter(m=>own(m,info)).map(m=>m.key)),old=Object.values(S).flat().filter(e=>e.imp&&keys.has(e.imp));
-  return{s,legacy:old.length}}
+  return{s,C,legacy:IMP.svPick==='new'?0:old.length}}
 function impRender(){
   const{info,mons}=IMP,sh=mons.filter(m=>m.shiny),done=impKeys(),pk=IMP.pick||{};
-  const{s:ks,legacy}=svFind(),nw=sh.filter(m=>!done.has(m.key)).length,known=ks||legacy>0;
-  const sb=known?`<div class="svb ok"><b>✓ Partie reconnue</b> : ${esc(ks?ks.name:svDef(info))}<br><small>${ks?`Importée ${ks.imports||1} fois, dernier import le ${fmtD(ks.last)}.`:`Retrouvée grâce à ${legacy} Pokémon déjà importés.`} ${nw?`<b>${nw}</b> nouveau${nw>1?'x':''} shiny à ajouter.`:'Aucun nouveau shiny : tout est déjà dans ta collection.'}</small></div>`:`<div class="svb"><b>Nouvelle partie</b> : donne-lui un nom<br><input id="svn" value="${esc(IMP.svName||svDef(info))}" maxlength="40" aria-label="Nom de la partie"></div>`;
+  const{s:ks,C,legacy}=svFind(),nw=sh.filter(m=>!done.has(m.key)).length,known=ks||legacy>0,ptx=x=>Math.floor(x.pt/60)+' h '+String(x.pt%60).padStart(2,'0'),hm=x=>x.pt!=null?' · temps de jeu '+ptx(x):'';
+  const pkr=C.length?`<label class="svp">${known?'Ce n’est pas la bonne partie ?':'Ou ajoute-la à une partie existante :'}<select id="svp">${C.map(x=>`<option value="${x.id}"${ks&&ks.id===x.id?' selected':''}>${esc(x.name)}${hm(x)}</option>`).join('')}<option value="new"${ks?'':' selected'}>➕ C’est une autre partie (nouvelle)</option></select></label>`:'';
+  const why=!ks&&C.length?`<br><small>Un dresseur du même nom avec le même ID existe déjà. ${info.pt!=null&&C[0].pt!=null&&info.pt<C[0].pt?`Le temps de jeu de ce fichier (${ptx(info)}) est plus court qu’au dernier import de « ${esc(C[0].name)} » (${ptx(C[0])}) : c’est sans doute une autre partie.`:'Si c’est la même partie, choisis-la ci-dessous.'}</small>`:'';
+  const nmDef=()=>{const b=svDef(info);let n=b,k=2;while(SV.some(x=>x.name===n))n=b+' ('+(k++)+')';return n};
+  const sb=known?`<div class="svb ok"><b>✓ Partie reconnue</b> : ${esc(ks?ks.name:svDef(info))}<br><small>${ks?`Importée ${ks.imports||1} fois, dernier import le ${fmtD(ks.last)}.`:`Retrouvée grâce à ${legacy} Pokémon déjà importés.`} ${nw?`<b>${nw}</b> nouveau${nw>1?'x':''} shiny à ajouter.`:'Aucun nouveau shiny : tout est déjà dans ta collection.'}</small>${pkr}</div>`:`<div class="svb"><b>Nouvelle partie</b> : donne-lui un nom${why}<br><input id="svn" value="${esc(IMP.svName||nmDef())}" maxlength="40" aria-label="Nom de la partie">${pkr}</div>`;
   const svNm=ks?ks.name:(IMP.svName||'').trim()||svDef(info),grp=new Map();impSync(false,'',svNm).forEach(([e,o,t])=>{(grp.get(e)||grp.set(e,{o,t:[]}).get(e)).t.push(t)});IMP.nup=grp.size;
   const upN=grp.size?`<div class="note" style="margin:12px 0 0;padding:12px 16px"><b>✎ ${grp.size} capture${grp.size>1?'s':''} déjà dans ta collection ${grp.size>1?'seront mises':'sera mise'} à jour</b><ul style="margin:6px 0 0;padding-left:18px">${[...grp.entries()].map(([e,g])=>`<li>${esc(P[spOf(e,g.o)-1][1])}${e.nick?' « '+esc(e.nick)+' »':''} : ${g.t.join(', ')}</li>`).join('')}</ul></div>`:'';
-  const head=`<p class="hint" style="margin:12px 0 8px">${esc(info.game)} · Dresseur <b>${esc(info.ot)}</b> (ID ${info.tid} / ${info.sid}) · ${info.total} Pokémon lus, dont <b>${sh.length}</b> shiny.</p>${sb}${upN}`;
-  if(!sh.length){$('#imr').innerHTML=head+'<p class="empty" style="padding:20px 0">Aucun Pokémon shiny dans cette sauvegarde.</p>';return}
+  const head=`<p class="hint" style="margin:12px 0 8px">${esc(info.game)} · Dresseur <b>${esc(info.ot)}</b> (ID ${info.tid} / ${info.sid})${hm(info)} · ${info.total} Pokémon lus, dont <b>${sh.length}</b> shiny.</p>${sb}${upN}`;
+  if(!sh.length){$('#imr').innerHTML=head+'<p class="empty" style="padding:20px 0 8px">Aucun Pokémon shiny dans cette sauvegarde.</p><div class="row" style="justify-content:center;margin-bottom:8px"><button class="btn pri" id="impgo" data-act="impadd">Garder cette sauvegarde</button></div>';return}
   $('#imr').innerHTML=head+(nw>1?`<div class="fnb" style="margin-top:14px"><span class="lb">Même méthode de shasse pour tous :</span><select id="ibm"><option value="">—</option>${HM.map(h=>`<option>${esc(h[0])}</option>`).join('')}</select><button class="btn" data-act="ibmall">Appliquer</button></div>`:'')+sh.map((m,i)=>{const dup=done.has(m.key);
     return `<div class="imp"><input type="checkbox" data-imp="${i}"${dup?' disabled':(pk[i]&&!pk[i].on?'':' checked')}>${spr(m.sp,m.game,56,'',m.sex)}<div><b>${esc(P[m.sp-1][1])}</b>${m.nick?' « '+esc(m.nick)+' »':''} · niv. ${m.lv} · ${esc(m.sex)}<br><small>${[m.nature,m.ab,m.ball,m.game].filter(Boolean).map(esc).join(' · ')}<br>${m.loc?esc(m.loc)+' · ':''}${m.where} · ${m.dv?`DV PV ${m.iv[0]} / Att ${m.iv[1]} / Déf ${m.iv[2]} / Vit ${m.iv[5]} / Spé ${m.iv[3]} · Exp ${m.ev[0]}/${m.ev[1]}/${m.ev[2]}/${m.ev[5]}/${m.ev[3]}`:`IV ${m.iv.join('/')} · EV ${m.ev.join('/')}`}${dup?'<br><b>Déjà importé</b>':''}${own(m,info)?'':`<br><b>Reçu par échange</b> (dresseur d’origine : ${esc(m.ot)})`}</small>${dup?'':chainSel(m.sp,i,pk[i]&&pk[i].org)}${dup?'':finFields(m,i,pk[i])}</div></div>`}).join('')+
   `<p class="hint">La sauvegarde ne dit pas à quel stade un Pokémon a été capturé : indique-le dans l’encadré orange de chaque Pokémon évolué (il est préselectionné sur sa forme actuelle). Tu pourras le corriger plus tard avec « Modifier » sur sa fiche. Les infos facultatives (date, rencontres…) peuvent aussi être complétées plus tard, depuis la fiche du Pokémon ou la page « Mes statistiques ».</p><div class="row" style="margin-top:14px"><button class="btn pri" id="impgo" data-act="impadd">Importer</button></div>`;impCount()}
@@ -760,8 +767,8 @@ function impSync(apply,svId,svNm){
 function impAdd(fin){
   snap('Import de la partie','Avant l’import d’un .sav ('+IMP.info.game+(IMP.info.ot?', '+IMP.info.ot:'')+')');
   const sel=IMP.sel||[],info=IMP.info,{s:ks}=svFind();let sv=ks;
-  if(!sv){const nm=(IMP.svName||'').trim();sv={id:uid(),fp:svFp(info),name:nm||svDef(info),game:info.game,games:info.game.split(' / '),ot:info.ot,tid:info.tid,sid:info.sid,imports:0,created:Date.now()};SV.push(sv)}
-  sv.imports=(sv.imports||0)+1;sv.last=Date.now();
+  if(!sv){const nm=(IMP.svName||'').trim();sv={id:uid(),fp:svFp(info),name:nm||$('#svn')&&$('#svn').value.trim()||svDef(info),game:info.game,games:info.game.split(' / '),ot:info.ot,tid:info.tid,sid:info.sid,imports:0,created:Date.now()};SV.push(sv)}
+  sv.imports=(sv.imports||0)+1;sv.last=Date.now();if(info.pt!=null)sv.pt=Math.max(sv.pt||0,info.pt);IMP.svPick=sv.id;
   impSync(true,sv.id,sv.name);saveSV();savKeep(sv.id);
   const ids=[];
   sel.forEach(m=>{const mm=own(m,info),e={id:uid(),game:m.game,ball:m.ball,sex:m.sex,ab:m.ab,nature:m.nature,nick:m.nick,place:(m.fill&&m.fill.place!==undefined?m.fill.place:m.loc),dt:(m.fill&&m.fill.dt)||'',lv:String(m.lv),enc:(m.fill&&m.fill.enc)||'',imp:m.key,ot:m.ot,isp:String(m.sp)};if(m.fm)e.fm=m.fm;if(m.fill&&m.fill.hm)e.hm=m.fill.hm;if(mm)e.sv=sv.id;else e.tr='1';
@@ -1391,6 +1398,7 @@ document.addEventListener('change',ev=>{
   {const hf=ev.target.closest&&ev.target.closest('#hf');if(hf){if(ev.target.name==='sp')ev.target.setCustomValidity('');return hfSync(hf,ev.target.name)}}
   if(ev.target.id==='gens'){gen=+ev.target.value;return render()}
   if(ev.target.dataset.imp!==undefined)return impCount();
+  if(ev.target.id==='svp'){impPick();IMP.svPick=ev.target.value;IMP.svName='';return impRender()}
   if(ev.target.dataset.sf){const k=ev.target.dataset.sf;ST[k]=k==='gen'?+ev.target.value:ev.target.value;return renderStats()}
   if(ev.target.id==='so'){SORT=ev.target.value;return render()}
   if(ev.target.dataset.f){FIL[ev.target.dataset.f]=ev.target.value;return render()}
