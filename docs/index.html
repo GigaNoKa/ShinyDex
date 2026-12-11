@@ -91,7 +91,7 @@ img{image-rendering:pixelated}.hsp{position:relative;outline:0}.hsp img{image-re
 @media (max-width:480px){.sg{grid-template-columns:repeat(3,1fr)}}
 .mvg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mv{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;margin:6px 4px 0 0;background:var(--bg)}
 .mvt{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.mva{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}.mva input{width:auto}
-.svb{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;background:var(--bg);line-height:1.5}.svb.ok{background:var(--accbg);border-color:transparent}.svb input{margin-top:6px;width:100%}#imr .ivr{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px 10px;margin:14px 0 0;font-weight:600;font-size:14px;text-align:left;color:var(--ink)}#imr .ivr select{width:auto;min-width:190px;margin:0}#imr .ivr small{flex-basis:100%;font-weight:400;color:var(--mut);font-size:12.5px;text-align:left}.svw{margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(255,170,60,.14);font-size:13px;line-height:1.45}.svp{display:block;margin-top:10px;font-size:13px;color:var(--mut)}.svp select{display:block;width:100%;margin-top:4px}
+.svb{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;background:var(--bg);line-height:1.5}.svb.ok{background:var(--accbg);border-color:transparent}.svb input{margin-top:6px;width:100%}.fimh{margin:0;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--glow) 14%,transparent);border:1px solid color-mix(in srgb,var(--glow) 45%,transparent);font-size:12.5px;line-height:1.45}#imr .imm{margin:8px 0 0;padding:9px 12px;border:1px dashed var(--line);border-radius:10px;font-size:13px}#imr .imm.on{border:1px solid color-mix(in srgb,var(--glow) 70%,transparent);background:color-mix(in srgb,var(--glow) 14%,transparent)}#imr .imm label{display:flex;flex-direction:column;gap:4px;font-weight:600}#imr .imm select{font-weight:400}#imr .imm small{display:block;margin-top:4px;color:var(--mut)}#imr .ivr{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px 10px;margin:14px 0 0;font-weight:600;font-size:14px;text-align:left;color:var(--ink)}#imr .ivr select{width:auto;min-width:190px;margin:0}#imr .ivr small{flex-basis:100%;font-weight:400;color:var(--mut);font-size:12.5px;text-align:left}.svw{margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(255,170,60,.14);font-size:13px;line-height:1.45}.svp{display:block;margin-top:10px;font-size:13px;color:var(--mut)}.svp select{display:block;width:100%;margin-top:4px}
 .svc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--bg)}.svn{font-weight:700;font-size:16px;width:100%;margin-bottom:6px}.svm{font-size:13px;color:var(--mut);line-height:1.5}
 #svs{border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);padding:6px 12px;font:inherit;font-size:14px}
 .imp{display:flex;flex-direction:row;color:var(--ink);gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;cursor:pointer}.imp input{width:auto}.imp small{color:var(--mut)}
@@ -803,6 +803,13 @@ function svFind(){const{info,mons}=IMP,fp=svFp(info),C=SV.filter(x=>x.fp===fp).s
   let s=IMP.svPick==='new'?null:C.find(x=>x.id===IMP.svPick)||null;
   const keys=new Set(mons.filter(m=>own(m,info)).map(m=>m.key)),old=Object.values(S).flat().filter(e=>e.imp&&keys.has(e.imp));
   return{s,C,legacy:IMP.svPick==='new'?0:old.length}}
+/* Fiches ajoutées à la main (sans .sav) qui peuvent être ce shiny : même jeu, même espèce (ou une pré-évolution),
+   nature compatible si elle est remplie (le sexe sert seulement à classer). L'utilisateur confirme dans la liste d'import. */
+function impCands(m){const R=[];Object.entries(S).forEach(([o,L])=>{o=+o;if(o!==m.sp&&!desc(o).includes(m.sp))return;(L||[]).forEach(e=>{if(e.imp||e.game!==m.game)return;
+  if(e.nature&&m.nature&&e.nature!==m.nature)return;R.push([o,e])})});
+  // le sexe est rempli par défaut (« Mâle ») dans le formulaire : il sert seulement à classer, pas à exclure
+  const sx=e=>e.sex===m.sex?1:0;return R.sort((a,b)=>sx(b[1])-sx(a[1])||String(b[1].dt||'').localeCompare(String(a[1].dt||'')))}
+const mgLab=(o,e)=>{const d=String(e.dt||'');return [P[spOf(e,o)-1][1]+(e.nick?' « '+e.nick+' »':''),d?'du '+d.slice(0,10).split('-').reverse().join('/'):'sans date',e.enc?fnum(+e.enc||0)+' rencontres':'',e.place||''].filter(Boolean).join(' · ')};
 function impRender(){
   const{info,mons}=IMP,sh=mons.filter(m=>m.shiny),done=impKeys(),pk=IMP.pick||{};
   const{s:ks,C,legacy}=svFind();if(!info.ver&&ks&&ks.ver&&info.game.includes(' / ')){info.ver=ks.ver;info.vd=1}
@@ -817,9 +824,13 @@ function impRender(){
   const VV=info.game.split(' / '),vsel=VV.length>1?`<label class="ivr">Version du jeu <select id="ivr">${info.ver?'':'<option value="">— à choisir —</option>'}${VV.map(v=>`<option${v===info.ver?' selected':''}>${esc(v)}</option>`).join('')}</select><small>${info.vd?'':info.ver?`Reconnue grâce aux Pokémon attrapés dans cette partie (${VV.map(v=>info.vn[v]+' en '+v).join(', ')}).`:'La sauvegarde ne permet pas de savoir laquelle : choisis-la.'}</small></label>`:'';
   const head=`${vsel}<p class="hint" style="margin:12px 0 8px">${esc(info.ver||info.game)} · Dresseur <b>${esc(info.ot)}</b> (ID ${info.tid} / ${info.sid})${hm(info)} · ${info.total} Pokémon lus, dont <b>${sh.length}</b> shiny.</p>${sb}${upN}`;
   if(!sh.length){$('#imr').innerHTML=head+'<p class="empty" style="padding:20px 0 8px">Aucun Pokémon shiny dans cette sauvegarde.</p><div class="row" style="justify-content:center;margin-bottom:8px"><button class="btn pri" id="impgo" data-act="impadd">Garder cette sauvegarde</button></div>';return}
+  IMP._mg=null;const used=new Set(),MG={};IMP._mg=MG;sh.forEach((m,i)=>{if(done.has(m.key))return;const C=impCands(m);let v=pk[i]&&pk[i].mg!==undefined?pk[i].mg:((C.find(([,e])=>!used.has(e.id))||[])[1]||{}).id||'';if(v&&(used.has(v)||!C.some(([,e])=>e.id===v)))v='';if(v)used.add(v);MG[i]={C,v}});
   $('#imr').innerHTML=head+(nw>1?`<div class="fnb" style="margin-top:14px"><span class="lb">Même méthode de shasse pour tous :</span><select id="ibm"><option value="">—</option>${HM.map(h=>`<option>${esc(h[0])}</option>`).join('')}</select><button class="btn" data-act="ibmall">Appliquer</button></div>`:'')+sh.map((m,i)=>{const dup=done.has(m.key);
-    return `<div class="imp"><input type="checkbox" data-imp="${i}"${dup?' disabled':(pk[i]&&!pk[i].on?'':' checked')}>${spr(m.sp,m.game,56,'',m.sex)}<div><b>${esc(P[m.sp-1][1])}</b>${m.nick?' « '+esc(m.nick)+' »':''} · niv. ${m.lv} · ${esc(m.sex)}<br><small>${[m.nature,m.ab,m.ball,m.game].filter(Boolean).map(esc).join(' · ')}<br>${m.loc?esc(m.loc)+' · ':''}${m.where} · ${m.dv?`DV PV ${m.iv[0]} / Att ${m.iv[1]} / Déf ${m.iv[2]} / Vit ${m.iv[5]} / Spé ${m.iv[3]} · Exp ${m.ev[0]}/${m.ev[1]}/${m.ev[2]}/${m.ev[5]}/${m.ev[3]}`:`IV ${m.iv.join('/')} · EV ${m.ev.join('/')}`}${dup?'<br><b>Déjà importé</b>':''}${own(m,info)?'':`<br><b>Reçu par échange</b> (dresseur d’origine : ${esc(m.ot)})`}</small>${dup?'':chainSel(m.sp,i,pk[i]&&pk[i].org)}${dup?'':finFields(m,i,pk[i])}</div></div>`}).join('')+
+    return `<div class="imp"><input type="checkbox" data-imp="${i}"${dup?' disabled':(pk[i]&&!pk[i].on?'':' checked')}>${spr(m.sp,m.game,56,'',m.sex)}<div><b>${esc(P[m.sp-1][1])}</b>${m.nick?' « '+esc(m.nick)+' »':''} · niv. ${m.lv} · ${esc(m.sex)}<br><small>${[m.nature,m.ab,m.ball,m.game].filter(Boolean).map(esc).join(' · ')}<br>${m.loc?esc(m.loc)+' · ':''}${m.where} · ${m.dv?`DV PV ${m.iv[0]} / Att ${m.iv[1]} / Déf ${m.iv[2]} / Vit ${m.iv[5]} / Spé ${m.iv[3]} · Exp ${m.ev[0]}/${m.ev[1]}/${m.ev[2]}/${m.ev[5]}/${m.ev[3]}`:`IV ${m.iv.join('/')} · EV ${m.ev.join('/')}`}${dup?'<br><b>Déjà importé</b>':''}${own(m,info)?'':`<br><b>Reçu par échange</b> (dresseur d’origine : ${esc(m.ot)})`}</small>${dup?'':mgSel(MG[i],i)}${dup||MG[i]&&MG[i].v?'':chainSel(m.sp,i,pk[i]&&pk[i].org)}${dup||MG[i]&&MG[i].v?'':finFields(m,i,pk[i])}</div></div>`}).join('')+
   `<p class="hint">La sauvegarde ne dit pas à quel stade un Pokémon a été capturé : indique-le dans l’encadré orange de chaque Pokémon évolué (il est préselectionné sur sa forme actuelle). Tu pourras le corriger plus tard avec « Modifier » sur sa fiche. Les infos facultatives (date, rencontres…) peuvent aussi être complétées plus tard, depuis la fiche du Pokémon ou la page « Mes statistiques ».</p><div class="row" style="margin-top:14px"><button class="btn pri" id="impgo" data-act="impadd">Importer</button></div>`;impCount()}
+const mgSel=(g,i)=>{if(!g||!g.C.length)return'';const O=g.C.filter(([,e])=>e.id===g.v||!IMP_USED(i,e.id));if(!O.length)return'';
+  return `<div class="imm${g.v?' on':''}"><label>${g.v?'✓ C’est le même shiny que ta fiche ajoutée à la main':'Est-ce le même shiny qu’une fiche ajoutée à la main ?'}<select data-imm="${i}">${O.map(([o,e])=>`<option value="${e.id}"${e.id===g.v?' selected':''}>Oui : ${esc(mgLab(o,e))}</option>`).join('')}<option value=""${g.v?'':' selected'}>Non, c’est un autre shiny</option></select></label><small>${g.v?'Ta fiche sera complétée avec la sauvegarde (IV, EV, nature, talent, capacités, niveau, dresseur) : tes infos (date, rencontres, méthode, lieu) sont gardées, et elle sera liée à cette partie.':'Sinon, une nouvelle fiche sera créée.'}</small></div>`};
+const IMP_USED=(i,id)=>{const g=IMP&&IMP._mg;return!!g&&Object.keys(g).some(k=>+k!==i&&g[k].v===id)};
 const finFields=(m,i,pk)=>{const f=(pk&&pk.fill)||{};return `<div class="ifl"><div class="ocl">Infos à compléter <small>${m.dt?'Facultatif. La date et le lieu sont lus dans la sauvegarde (l’heure est à 00:00 par défaut), le reste n’y figure pas.':'Facultatif : elles ne sont pas dans la sauvegarde du jeu.'}</small></div><div class="fng"><label>Date et heure de rencontre<input type="datetime-local" data-if="dt" data-i="${i}" value="${esc(f.dt!==undefined?f.dt:m.dt||'')}"></label><label>Nombre de rencontres<input type="number" min="0" inputmode="numeric" data-if="enc" data-i="${i}" value="${esc(f.enc||'')}"></label><label>Méthode de shasse<select data-if="hm" data-i="${i}">${hmOpts(f.hm||'',m.game,true)}</select></label><label>Lieu de capture<input data-if="place" data-i="${i}" value="${esc(f.place!==undefined?f.place:m.loc||'')}"></label></div></div>`};
 function impCount(){const b=$('#impgo');if(!b||!IMP)return;const n=document.querySelectorAll('[data-imp]:checked:not(:disabled)').length;b.textContent=n?'Importer '+n+' Pokémon':IMP.nup?'Mettre à jour la partie':'Terminer'}
 async function loadSave(f){
@@ -828,7 +839,7 @@ async function loadSave(f){
   try{const buf=await f.arrayBuffer();IMP=parseSave(buf.slice(0));IMP.buf=buf;IMP.fname=f.name;impRender()}catch(e){IMP=null;out.innerHTML=`<p class="msg" style="color:var(--bad)">${esc(e.message)}</p>`}}
 function impPick(){
   const sh=IMP.mons.filter(m=>m.shiny);IMP.pick={};IMP.sel=[];
-  sh.forEach((m,i)=>{const c=document.querySelector(`[data-imp="${i}"]`);if(!c)return;const r=document.querySelector(`[data-imo="${i}"]:checked`),org=r?+r.value:m.sp,on=c.checked&&!c.disabled;const fill={};document.querySelectorAll(`[data-if][data-i="${i}"]`).forEach(x=>fill[x.dataset.if]=x.value.trim());IMP.pick[i]={on,org,fill};if(on)IMP.sel.push(Object.assign({},m,{org,fill}))});
+  sh.forEach((m,i)=>{const c=document.querySelector(`[data-imp="${i}"]`);if(!c)return;const r=document.querySelector(`[data-imo="${i}"]:checked`),org=r?+r.value:m.sp,on=c.checked&&!c.disabled;const fill={};document.querySelectorAll(`[data-if][data-i="${i}"]`).forEach(x=>fill[x.dataset.if]=x.value.trim());const mi=document.querySelector(`[data-imm="${i}"]`),mg=mi?mi.value:(IMP._mg&&IMP._mg[i]?IMP._mg[i].v:'');IMP.pick[i]={on,org,fill,mg};if(on)IMP.sel.push(Object.assign({},m,{org,fill,mg}))});
   const n=$('#svn');if(n)IMP.svName=n.value}
 /* applique (ou simule) les mises à jour des captures déjà importées ; renvoie la liste des changements */
 function impSync(apply,svId,svNm){
@@ -840,6 +851,11 @@ function impSync(apply,svId,svNm){
     if(e.isp&&+e.isp!==m.sp&&spOf(e,o)===+e.isp&&desc(o).includes(m.sp)){if(apply)e.evo=String(m.sp);add('a évolué : '+P[+e.isp-1][1]+' → '+P[m.sp-1][1]+' (d’après la sauvegarde)')}
     if(apply)e.isp=String(m.sp)})});
   return ch}
+/* Complète une fiche ajoutée à la main avec le Pokémon lu dans la sauvegarde (même shiny) */
+function impMerge(e,o,m,mm,sv){e.imp=m.key;e.ot=m.ot;e.isp=String(m.sp);if(m.ball)e.ball=m.ball;if(m.sex)e.sex=m.sex;if(m.ab)e.ab=m.ab;if(m.nature)e.nature=m.nature;
+  if(!e.nick&&m.nick)e.nick=m.nick;if(!e.place&&m.loc)e.place=m.loc;if(!e.dt&&m.dt)e.dt=m.dt;if(m.fill&&m.fill.hm&&!e.hm)e.hm=m.fill.hm;e.lv=String(m.lv);if(m.fm&&!e.fm)e.fm=m.fm;
+  if(mm){e.sv=sv.id;delete e.tr}else e.tr='1';for(let i=0;i<6;i++){e['s'+i]=String(m.stats[i]);e['ev'+i]=String(m.ev[i]);e['iv'+i]=String(m.iv[i])}
+  if(m.moves.length){for(let i=0;i<4;i++)delete e['mv'+i];m.moves.forEach((x,i)=>e['mv'+i]=x)}if(m.sp!==o)e.evo=String(m.sp)}
 function impAdd(fin){
   snap('Import de la partie','Avant l’import d’un .sav ('+IMP.info.game+(IMP.info.ot?', '+IMP.info.ot:'')+')');
   const sel=IMP.sel||[],info=IMP.info,{s:ks}=svFind();let sv=ks;
@@ -847,13 +863,16 @@ function impAdd(fin){
   if(info.ver&&sv.ver!==info.ver){if(sv.name===svDef(sv))sv.name=svDef(Object.assign({},sv,{ver:info.ver}));sv.ver=info.ver}
   sv.imports=(sv.imports||0)+1;sv.last=Date.now();if(info.pt!=null)sv.pt=info.pt;IMP.svPick=sv.id;
   impSync(true,sv.id,sv.name);saveSV();savKeep(sv.id);
-  const ids=[];
-  sel.forEach(m=>{const mm=own(m,info),e={id:uid(),game:m.game,ball:m.ball,sex:m.sex,ab:m.ab,nature:m.nature,nick:m.nick,place:(m.fill&&m.fill.place!==undefined?m.fill.place:m.loc),dt:(m.fill&&m.fill.dt)||'',lv:String(m.lv),enc:(m.fill&&m.fill.enc)||'',imp:m.key,ot:m.ot,isp:String(m.sp)};if(m.fm)e.fm=m.fm;if(m.fill&&m.fill.hm)e.hm=m.fill.hm;if(mm)e.sv=sv.id;else e.tr='1';
+  const ids=[],mgd=[];
+  sel.forEach(m=>{const mm=own(m,info);
+    if(m.mg){const[o0,e0]=findE(m.mg);if(e0&&!e0.imp){impMerge(e0,o0,m,mm,sv);mgd.push(e0.id);return}}
+    const e={id:uid(),game:m.game,ball:m.ball,sex:m.sex,ab:m.ab,nature:m.nature,nick:m.nick,place:(m.fill&&m.fill.place!==undefined?m.fill.place:m.loc),dt:(m.fill&&m.fill.dt)||'',lv:String(m.lv),enc:(m.fill&&m.fill.enc)||'',imp:m.key,ot:m.ot,isp:String(m.sp)};if(m.fm)e.fm=m.fm;if(m.fill&&m.fill.hm)e.hm=m.fill.hm;if(mm)e.sv=sv.id;else e.tr='1';
     for(let i=0;i<6;i++){e['s'+i]=String(m.stats[i]);e['ev'+i]=String(m.ev[i]);e['iv'+i]=String(m.iv[i])}
     m.moves.forEach((x,i)=>e['mv'+i]=x);if(m.org!==m.sp)e.evo=String(m.sp);(S[m.org]||(S[m.org]=[])).push(e);ids.push(e.id)});
-  IMP.added=ids;save();render();
+  IMP.added=ids;IMP.merged=mgd;save();render();
+
   if(fin&&ids.length){openFinal(ids);toast(ids.length+' Pokémon importé'+(ids.length>1?'s':'')+'.',true);return}
-  $('#imr').innerHTML=`<p class="msg">${sel.length?`${sel.length} Pokémon ajouté${sel.length>1?'s':''} à ta collection (partie « ${esc(sv.name)} ») : ${sel.map(m=>esc(P[m.sp-1][1])).join(', ')}.`:`Aucun nouveau Pokémon. Partie « ${esc(sv.name)} » mise à jour.`}</p>`;
+  $('#imr').innerHTML=`<p class="msg">${sel.length?`${ids.length?`${ids.length} Pokémon ajouté${ids.length>1?'s':''} à ta collection (partie « ${esc(sv.name)} »).`:''}${mgd.length?` ${mgd.length} fiche${mgd.length>1?'s':''} ajoutée${mgd.length>1?'s':''} à la main complétée${mgd.length>1?'s':''} avec la sauvegarde.`:''} ${sel.map(m=>esc(P[m.sp-1][1])).join(', ')}.`:`Aucun nouveau Pokémon. Partie « ${esc(sv.name)} » mise à jour.`}</p>`;
   toast(sel.length?sel.length+' Pokémon importé'+(sel.length>1?'s':'')+'.':'Partie mise à jour.',true)}
 /* ===== Compléter les infos (date, rencontres, méthode, lieu) ===== */
 function openFinal(ids){
@@ -1523,7 +1542,7 @@ function hfSync(f,what){const gs=[...f.querySelectorAll('[name=games]:checked')]
 function form(e={},o=cur){
   const sp=spOf(e,o),sg=GEN.findIndex(g=>o>=g[0]&&o<=g[1])+1,AG=GAMES.filter(g=>g==='Autre'||GENOF(g)>=sg),lg=AG.includes(lastGame)?lastGame:'';
   const sx=e.sex||'Mâle',bl=BM[e.ball]||e.ball||'Poké Ball';
-  return `<form id="f" data-sp="${o}"><label class="w">Jeu<select name="game" required><option value="">Choisir un jeu…</option>${opts(!e.game||AG.includes(e.game)?AG:[...AG,e.game],e.game||lg)}</select></label>
+  return `<form id="f" data-sp="${o}">${e.imp?'':'<p class="w fimh"><b>Astuce :</b> remplis seulement ce que tu veux, rien n’est obligatoire. Quand tu importeras plus tard le .sav de ta partie, ShinyDex reconnaîtra ce shiny et complétera cette fiche tout seul, y compris les stats cachées (IV, EV) ; tes infos (date, rencontres, méthode, lieu) seront gardées.</p>'}<label class="w">Jeu<select name="game" required><option value="">Choisir un jeu…</option>${opts(!e.game||AG.includes(e.game)?AG:[...AG,e.game],e.game||lg)}</select></label>
   ${e.id&&famChain(sp).length>1?`<label class="w">Capturé en tant que<select name="org">${famChain(sp).map(x=>`<option value="${x}"${x===o?' selected':''}>${esc(P[x-1][1])}</option>`).join('')}</select><span class="hint" style="font-size:12px">Le stade où tu l’as obtenu. Si tu le changes, la fiche se déplace vers ce stade.</span></label>`:''}
   ${FM[o]?`<label class="w">Forme<select name="fm">${FM[o].map(([k,lab])=>`<option value="${esc(k)}"${(e.fm||'')===k?' selected':''}>${esc(lab)}</option>`).join('')}</select></label>`:''}
   <label class="w" id="ogw"${['Or','Argent','Cristal'].includes(e.game||lg)?'':' hidden'}>Shassé sur Rouge, Bleu ou Jaune, puis transféré (facultatif)<select name="og"><option value="">Non</option>${['Rouge','Bleu','Jaune'].map(g=>`<option${e.og===g?' selected':''}>${g}</option>`).join('')}</select><span class="hint" style="font-size:12px">Un Pokémon de 1re génération devient shiny en étant transféré vers Or, Argent ou Cristal : ses sprites sont alors ceux de Cristal.</span></label>
@@ -1659,6 +1678,7 @@ document.addEventListener('change',ev=>{
   if(ev.target.id==='gens'){gen=+ev.target.value;return render()}
   if(ev.target.dataset.imp!==undefined)return impCount();
   if(ev.target.id==='ivr'){impPick();const d0=svDef(IMP.info);IMP.info.ver=ev.target.value;IMP.info.vd=1;if(!IMP.svName||IMP.svName.trim()===d0||/ \(\d+\)$/.test(IMP.svName)&&IMP.svName.startsWith(d0))IMP.svName='';return impRender()}
+  if(ev.target.dataset&&ev.target.dataset.imm!==undefined){impPick();return impRender()}
   if(ev.target.id==='svp'){impPick();IMP.svPick=ev.target.value;IMP.svName='';return impRender()}
   if(ev.target.dataset.sf){const k=ev.target.dataset.sf;ST[k]=k==='gen'?+ev.target.value:ev.target.value;return renderStats()}
   if(ev.target.id==='so'){SORT=ev.target.value;return render()}
@@ -1717,6 +1737,12 @@ history.replaceState(Object.assign(navCur(),{base:1}),'');NAV.ready=1;
  const set=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');
  const chk=()=>{const y=scrollY;if(!on&&y>140){on=true;b.classList.add('hsc')}else if(on&&y<30){on=false;b.classList.remove('hsc')}};
  addEventListener('scroll',chk,{passive:true});new ResizeObserver(set).observe(h);set();chk()})();
+</script>
+<script>
+/* Pied de page toujours en bas de l'écran (même quand la page est courte) */
+(function(){const f=document.querySelector('footer.cred');if(!f)return;let q=0;
+  const fit=()=>{q=0;f.style.marginTop='';const free=innerHeight-document.body.scrollHeight;if(free>0)f.style.marginTop=(parseFloat(getComputedStyle(f).marginTop)+free)+'px'};
+  const go=()=>{if(!q)q=requestAnimationFrame(fit)};addEventListener('resize',go);if(window.ResizeObserver){const ro=new ResizeObserver(go);[document.querySelector('#g'),document.querySelector('.side'),document.querySelector('header'),document.querySelector('#sp')].forEach(x=>x&&ro.observe(x))}go()})();
 </script>
 </body>
 </html>
