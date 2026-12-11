@@ -1506,7 +1506,13 @@ function navSync(){if(!NAV.ready||NAV.pop||NAV.wait)return;const c=history.state
   if(c.v===k.v&&c.st===k.st){if(c.d===k.d)return;if(k.d.length>c.d.length&&k.d.startsWith(c.d))return history.pushState(k,'');
     if(c.d.startsWith(k.d)&&!c.base){NAV.wait=1;return history.back()}return history.replaceState(Object.assign(k,c.base?{base:1}:{}),'')}
   history.pushState(k,'')}
+/* Page d'accueil : le navigateur ne permet pas de griser son bouton retour. On garde une étape « garde » (g) au-dessus de l'accueil :
+   un 1er retour affiche un message et reste sur ShinyDex, un 2e retour dans les 3 secondes quitte vraiment. */
+const navGuard=()=>{const c=history.state;if(NAV.ready&&!NAV.wait&&c&&c.sd&&c.base&&!c.g)history.pushState(Object.assign({},c,{g:1}),'')};
+['pointerdown','keydown'].forEach(n=>addEventListener(n,navGuard,true));
 addEventListener('popstate',e=>{const t=e.state;if(NAV.wait){NAV.wait=0;navSync();return}if(!t||!t.sd)return;
+  if(t.base&&!t.g&&!navCur().d&&view===t.v&&!document.body.classList.contains('onstats')===!t.st){if(Date.now()-(NAV.bye||0)<3000){NAV.bye=0;history.back();return}
+    NAV.bye=Date.now();history.pushState(Object.assign({},t,{g:1}),'');toast('Appuie encore une fois sur « retour » pour quitter ShinyDex.');return}
   NAV.pop=1;try{const keep=(t.d||'').split(',').filter(Boolean);['dlg2','dlg'].forEach(i=>{const x=document.getElementById(i);if(x&&x.open&&!keep.includes(i))x.close()});
     const st=document.body.classList.contains('onstats')?1:0;let r=0;if(st!==t.st){document.body.classList.toggle('onstats',!!t.st);r=1}
     if(t.v&&t.v!==view){view=t.v;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));r=1}
