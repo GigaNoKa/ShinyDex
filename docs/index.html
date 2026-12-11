@@ -105,7 +105,7 @@ img{image-rendering:pixelated}.hsp{position:relative;outline:0}.hsp img{image-re
 .hu.hit{animation:dthit .9s ease-out}@keyframes dthit{0%{box-shadow:0 0 0 0 color-mix(in srgb,#22c55e 70%,transparent);border-color:#22c55e}100%{box-shadow:0 0 0 14px transparent}}
 .dtb h3.dtn{font-size:15px;margin:18px 0 6px}.dtb .dts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dtb .dth{font-size:12.5px;margin:6px 0 0}.dtb .dtw{color:#d97706;font-weight:600;font-size:13px}
 .dtv{position:relative;margin-top:10px;background:#000;border-radius:12px;overflow:hidden;display:grid;place-items:center}.dtv canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none}.dtv p{position:absolute;margin:0;color:#bbb;font-size:14px;padding:16px;text-align:center}
-#dtrc{width:64px;height:48px;image-rendering:pixelated;border-radius:6px;border:1px solid var(--line)}.dtl{margin-top:10px;flex-direction:row!important;align-items:center}.dtl input{flex:1;min-width:120px;accent-color:var(--glow)}
+#dtrc2{width:64px;height:48px;image-rendering:pixelated;border-radius:6px;border:1px solid var(--line)}.dtb h4.dtn2{font-size:14px;margin:16px 0 4px}#dtrc{width:64px;height:48px;image-rendering:pixelated;border-radius:6px;border:1px solid var(--line)}.dtl{margin-top:10px;flex-direction:row!important;align-items:center}.dtl input{flex:1;min-width:120px;accent-color:var(--glow)}
 body.dpip{margin:0;padding:12px 14px;background:var(--bg);color:var(--ink);font-family:var(--font,sans-serif);font-size:13px}.dpn{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-weight:700}.dpn b{font-size:34px;font-variant-numeric:tabular-nums}body.dpip p{margin:6px 0;color:var(--mut)}.dpb{display:flex;gap:8px}.dpb .btn{flex:1;font-size:18px;padding:6px}
 .hu.nudge .hwait{color:var(--glow);font-weight:700}.hu.nudge [data-act=htime]{animation:hnud .45s ease-in-out 3}@keyframes hnud{0%,100%{transform:scale(1);box-shadow:0 0 0 0 transparent}50%{transform:scale(1.15);box-shadow:0 0 0 6px color-mix(in srgb,var(--glow) 35%,transparent)}}@media (prefers-reduced-motion:reduce){.hu.nudge [data-act=htime]{animation:none;outline:3px solid var(--glow)}}.hue{text-align:center;padding:40px 16px;border:1px dashed var(--line);border-radius:18px;color:var(--mut)}#hf .hpk{display:flex;align-items:center;gap:12px}#hf .hpk .sw{flex:none}.hpl{flex:1;position:relative}.hpa{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(20,16,60,.18);max-height:330px;overflow:auto;padding:4px}.hpo{display:flex;align-items:center;gap:10px;padding:4px 10px;border-radius:9px;cursor:pointer;font-size:15px;color:var(--ink)}.hpo b{flex:1;font-weight:600}.hpo small{color:var(--mut);font-variant-numeric:tabular-nums}.hpo.on,.hpo:hover{background:color-mix(in srgb,var(--glow) 30%,transparent)}.hps{width:40px;height:40px;display:grid;place-items:center;flex:none;overflow:hidden}.hps img{max-width:40px;max-height:40px}@media (max-width:520px){.hug{grid-template-columns:1fr}.hun b{font-size:46px}.huh .spw,.huh .spw:has(.z4){width:92px;height:92px}.huh .spw .sw{zoom:.9;transform:none}.huh .spw .z4{zoom:.56}.hug{grid-template-columns:1fr}.hu{padding:18px}.huh{gap:10px}.hu .huh .cart{padding:8px 10px}.hu .huh .cart img{height:30px}}.nn .cart,.huh .cart{flex:none;display:flex;align-items:center;padding:14px 20px;margin:-19px 0 -19px auto;border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 3px 10px rgba(20,10,60,.10)}.nn .cart img,.huh .cart img{display:block;height:52px;width:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18));-webkit-user-drag:none}.nn .cart+.tagc{margin-left:18px!important}:root[data-theme="dark"] .nn .cart img,:root[data-theme="dark"] .huh .cart img{filter:drop-shadow(0 0 4px rgba(255,255,255,.32)) drop-shadow(0 0 1px rgba(255,255,255,.4))}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nn .cart img,:root:not([data-theme="light"]) .huh .cart img{filter:drop-shadow(0 0 4px rgba(255,255,255,.32)) drop-shadow(0 0 1px rgba(255,255,255,.4))}}.cred{max-width:760px;margin:48px auto 0;padding:0 20px;line-height:1.6;text-align:center;font-size:12px;color:var(--mut)}.cred a{color:inherit}.nn{font-size:24px;font-weight:800;letter-spacing:-.01em;line-height:1.15}.sx{font-size:20px;margin-left:6px}.sx.m{color:#4a8ff0}.sx.f{color:#e86aa7}
 .sub{color:var(--mut);margin:2px 0 10px}.tags{display:flex;flex-wrap:wrap;gap:6px}
@@ -1307,7 +1307,7 @@ const hNote=h=>h.hm==='Poké Radar'?' · chaîne non comptée':'';
    n'est pas redevenue différente (fin du combat, nouveau soft reset). */
 const DTK='shinydex-det-v1',DW=32,DH=24,DTMAX=8;
 function dtCl1(p){if(!p||typeof p!=='object')return null;const z=Array.isArray(p.z)&&p.z.length===4&&p.z.every(v=>typeof v==='number'&&v>=0&&v<=1)?p.z:null;if(!z||typeof p.r!=='string'||!/^[A-Za-z0-9+/]{1,1100}={0,2}$/.test(p.r))return null;
-  return{z,r:p.r,t:Math.min(97,Math.max(60,Math.round(+p.t)||80)),src:p.src==='scr'?'scr':'cam',dev:clStr(String(p.dev||'')).slice(0,100)}}
+  return{z,r:p.r,t:Math.min(97,Math.max(60,Math.round(+p.t)||80)),src:p.src==='scr'?'scr':'cam',dev:clStr(String(p.dev||'')).slice(0,100),r2:typeof p.r2==='string'&&/^[A-Za-z0-9+/]{1,1100}={0,2}$/.test(p.r2)?p.r2:''}}
 function dtClean(o){const r={};if(!o||typeof o!=='object')return r;Object.keys(o).slice(0,300).forEach(k=>{if(k.length>120||/^(__proto__|constructor|prototype)$/.test(k))return;const p=o[k];
   const L=(p&&Array.isArray(p.ds)?p.ds:p&&p.z?[p]:[]).slice(0,DTMAX).map(dtCl1).filter(Boolean);if(L.length)r[k]={ds:L}});return r}
 let DP={};try{DP=dtClean(JSON.parse(localStorage.getItem(DTK)||'{}'))}catch(e){DP={}}
@@ -1319,7 +1319,7 @@ let STR=[],DS=[],DTN=0;
 const DET={ui:'',cur:'',wk:null,iv:0,tk:0,pip:null,raf:0,drag:null,cd:0,devs:[]};
 const dtOf=hid=>DS.filter(d=>d.h===hid),dtOn=hid=>DS.some(d=>d.h===hid&&d.on),dtS=id=>id?STR.find(s=>s.id===id):null,dtCur=()=>DS.find(d=>d.id===DET.cur);
 const dtName=d=>'Console '+(dtOf(d.h).indexOf(d)+1);
-function dtNew(hid,p){const d={id:'d'+(++DTN),h:hid,s:'',z:p?p.z.slice():null,ref:p?dtDec(p.r):null,t:p?p.t:80,src:p?p.src:'',dev:p?p.dev:'',arm:1,hit:0,low:0,last:0,sc:0,prev:null,stw:[],test:0,on:0,cv:null};DS.push(d);return d}
+function dtNew(hid,p){const d={id:'d'+(++DTN),h:hid,s:'',z:p?p.z.slice():null,ref:p?dtDec(p.r):null,ref2:p&&p.r2?dtDec(p.r2):null,sc2:0,h2:0,t:p?p.t:80,src:p?p.src:'',dev:p?p.dev:'',arm:1,hit:0,low:0,last:0,sc:0,prev:null,stw:[],test:0,on:0,cv:null};DS.push(d);return d}
 function dtBind(d,s){const id=s?s.id:'';if(d.s!==id){d.s=id;d.prev=null;d.stw=[];d.sc=0}if(s){d.src=s.src;d.dev=s.dev}}
 function dtStat(g){let m=0;for(let i=0;i<g.length;i++)m+=g[i];m/=g.length;let v=0;for(let i=0;i<g.length;i++)v+=(g[i]-m)**2;return[m,Math.sqrt(v/g.length)]}
 function dtNcc(a,b){const[ma,sa]=dtStat(a),[mb,sb]=dtStat(b);if(sa<3||sb<3)return sa<3&&sb<3&&Math.abs(ma-mb)<12?1:0;let c=0;for(let i=0;i<a.length;i++)c+=(a[i]-ma)*(b[i]-mb);return c/(a.length*sa*sb)}
@@ -1334,16 +1334,19 @@ function dtTick(){const now=Date.now();
     if(d.prev){d.stw.push(dtNcc(g,d.prev));if(d.stw.length>20)d.stw.shift()}d.prev=g;if(!d.ref){d.sc=0;return}
     const sc=d.sc=Math.round(Math.max(0,dtNcc(g,d.ref))*100),t=d.t,h=HU.find(x=>x.id===d.h);
     if(sc>=t){d.hit++;d.low=0;if(d.arm&&d.hit>=2&&now-d.last>1500){d.arm=0;d.last=now;if(DET.ui===d.h)d.test++;else if(d.on&&h&&h.run){huAdd(h,1);dtFlash(h.id)}}}
-    else{d.hit=0;if(sc<t-20){if(++d.low>=3)d.arm=1}else d.low=0}});
+    else{d.hit=0;if(sc<t-20){if(++d.low>=3&&!d.ref2)d.arm=1}else d.low=0}
+    // Écran de fin (facultatif) : on ne recompte qu'après l'avoir vu (évite le +1 au retour d'un menu du combat)
+    if(d.ref2){const s2=d.sc2=Math.round(Math.max(0,dtNcc(g,d.ref2))*100);if(s2>=t&&sc<t){if(++d.h2>=2&&!d.arm){d.arm=1;d.end=now}}else d.h2=0}else d.sc2=0});
   dtShow()}
 function dtTicker(){const on=STR.length>0;if(on===!!DET.tk)return;DET.tk=on?1:0;
   if(DET.wk){DET.wk.postMessage(0);DET.wk.terminate();DET.wk=null}clearInterval(DET.iv);if(!on)return;
   try{DET.wk=new Worker('det-tick.js');DET.wk.onmessage=dtTick;DET.wk.onerror=()=>{DET.wk=null;clearInterval(DET.iv);DET.iv=setInterval(dtTick,100)};DET.wk.postMessage(100)}catch(e){DET.iv=setInterval(dtTick,100)}}
+const now0=()=>Date.now();
 function dtStatus(d){const h=HU.find(x=>x.id===d.h),ui=DET.ui===d.h;if(!dtS(d.s))return'Pas de vidéo : choisis sa source.';if(!d.z)return'Entoure une zone sur l’image.';if(!d.ref)return'Prends une référence.';if(!ui&&h&&!h.run)return'En pause : lance le chrono ▶.';
-  if(Date.now()-d.last<1600)return ui?'Détecté ! (test, rien n’est compté)':'Rencontre détectée : +1 !';if(!d.arm)return'Rencontre en cours… J’attends que l’écran change.';return ui?'Je regarde… Fais apparaître l’écran de rencontre pour tester.':'Je surveille…'}
+  if(Date.now()-d.last<1600)return ui?'Détecté ! (test, rien n’est compté)':'Rencontre détectée : +1 !';if(!d.arm)return d.ref2?'Rencontre en cours… J’attends l’écran de fin.':'Rencontre en cours… J’attends que l’écran change.';if(d.ref2&&now0()-(d.end||0)<1600)return'Écran de fin vu : prêt pour la prochaine rencontre.';return ui?'Je regarde… Fais apparaître l’écran de rencontre pour tester.':'Je surveille…'}
 function dtMeter(root){if(!root)return;root.querySelectorAll('[data-dtd]').forEach(el=>{const d=DS.find(x=>x.id===el.dataset.dtd);if(!d)return;const ok=d.ref&&d.sc>=d.t;
     el.querySelectorAll('[data-dtm]').forEach(m=>{m.classList.toggle('ok',!!ok);m.querySelector('i').style.width=d.sc+'%';m.querySelector('em').style.left=d.t+'%'});
-    el.querySelectorAll('[data-dtp]').forEach(e=>e.textContent=d.ref&&dtS(d.s)?d.sc+' %':'–');const s=dtStatus(d);el.querySelectorAll('[data-dts]').forEach(e=>{if(e.textContent!==s)e.textContent=s});el.querySelectorAll('[data-dtx]').forEach(e=>e.textContent=d.test)});
+    el.querySelectorAll('[data-dtp]').forEach(e=>e.textContent=d.ref&&dtS(d.s)?d.sc+' %':'–');el.querySelectorAll('[data-dtm2]').forEach(m=>{m.classList.toggle('ok',!!(d.ref2&&d.sc2>=d.t));m.querySelector('i').style.width=(d.ref2?d.sc2:0)+'%';m.querySelector('em').style.left=d.t+'%'});el.querySelectorAll('[data-dtp2]').forEach(e=>e.textContent=d.ref2&&dtS(d.s)?d.sc2+' %':'–');const s=dtStatus(d);el.querySelectorAll('[data-dts]').forEach(e=>{if(e.textContent!==s)e.textContent=s});el.querySelectorAll('[data-dtx]').forEach(e=>e.textContent=d.test)});
   root.querySelectorAll('[data-dtn]').forEach(e=>{const h=HU.find(x=>x.id===e.dataset.dtn);e.textContent=fnum(h?h.n||0:0)})}
 function dtShow(){dtMeter(document.body);if(DET.ui){const dl=$('#dlg2');const q=dl.querySelector('#dtq'),d=dtCur();if(q&&d){const w=dtQual(d);if(q.textContent!==w)q.textContent=w;q.hidden=!w}}if(DET.pip)dtMeter(DET.pip.document.body)}
 function dtQual(d){const s=dtS(d.s),v=s&&s.v;if(!v||!v.videoWidth)return'';const m=[];if(v.videoHeight<360)m.push(`Image en basse définition (${v.videoWidth}×${v.videoHeight}) : choisis une zone assez grande.`);
@@ -1394,7 +1397,11 @@ function dtDlg(){if(!DET.ui)return;const dl=$('#dlg2'),h=HU.find(x=>x.id===DET.u
   <div class="dts" style="margin-top:10px"><button class="btn" data-act="dtref"${dtS(d.s)&&d.z?'':' disabled'}>Prendre la référence</button><button class="btn" data-act="dtref" data-d="5"${dtS(d.s)&&d.z?'':' disabled'}>Dans 5 s</button><canvas id="dtrc" width="${DW}" height="${DH}" title="Référence"${d.ref?'':' hidden'}></canvas><span class="hint" data-dtcd></span></div>
   <div class="dtr" style="margin-top:12px"><span>Ressemblance</span><div class="dtm" data-dtm><i></i><em></em></div><b data-dtp>–</b></div>
   <label class="dtr dtl">Seuil : <b id="dttv">${d.t} %</b><input type="range" id="dtt" min="60" max="97" value="${d.t}"><span class="hint">plus haut = plus strict</span></label>
-  <p class="hint" style="margin:4px 0 0"><span data-dts></span> · Détections de test : <b data-dtx>${d.test}</b></p></div>
+  <p class="hint" style="margin:4px 0 0"><span data-dts></span> · Détections de test : <b data-dtx>${d.test}</b></p>
+  <h4 class="dtn2">Écran de fin de rencontre <span class="hint">(facultatif)</span></h4>
+  <p class="hint dth" style="margin-top:0">Si ta zone réapparaît aussi quand tu reviens d’un menu (Sac, Pokémon…), prends ici l’écran de fin, dans la même zone : par exemple « Vous prenez la fuite ! ». ShinyDex ne recomptera qu’après l’avoir vu.</p>
+  <div class="dts"><button class="btn" data-act="dtref" data-w="2"${dtS(d.s)&&d.ref?'':' disabled'}>Prendre l’écran de fin</button><button class="btn" data-act="dtref" data-w="2" data-d="5"${dtS(d.s)&&d.ref?'':' disabled'}>Dans 5 s</button><canvas id="dtrc2" width="${DW}" height="${DH}" title="Écran de fin"${d.ref2?'':' hidden'}></canvas>${d.ref2?'<button class="btn" data-act="dtr2x">Retirer</button>':''}<span class="hint" data-dtcd2></span></div>
+  ${d.ref2?'<div class="dtr" style="margin-top:8px"><span>Fin</span><div class="dtm" data-dtm2><i></i><em></em></div><b data-dtp2>–</b></div>':''}</div>
   <h3 class="dtn">3. Lance la détection</h3>
   <div class="dts"><button class="btn pri" data-act="dtgo"${ready?'':' disabled'}>${on?'Reprendre':'Lancer'} la détection${L.length>1?` (${ready} console${ready>1?'s':''} prête${ready>1?'s':''})`:''}</button>${on?'<button class="btn del" data-act="dtoff2">Arrêter la détection</button>':''}</div>
   <p class="hint" style="font-size:12px">Prête = source choisie et référence prise. Laisse l’onglet ShinyDex ouvert pendant la shasse ; sur ordinateur, la « Mini-fenêtre » garde le compteur visible par-dessus ton jeu.</p></div>`;
@@ -1402,13 +1409,14 @@ function dtDlg(){if(!DET.ui)return;const dl=$('#dlg2'),h=HU.find(x=>x.id===DET.u
   const ss=dl.querySelector('#dtss');ss.onchange=()=>{dtBind(d,dtS(ss.value));dtDlg()};
   const r=dl.querySelector('#dtt');r.oninput=()=>{d.t=+r.value;dl.querySelector('#dttv').textContent=d.t+' %';dtShow()};
   dtRef(d);dtCanvas(d);dtShow()}
-function dtRef(d){const c=$('#dlg2').querySelector('#dtrc');if(!c||!d.ref)return;const x=c.getContext('2d'),im=x.createImageData(DW,DH);d.ref.forEach((v,i)=>{im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255});x.putImageData(im,0,0);c.hidden=false}
+function dtRef(d){dtRef1('#dtrc',d.ref);dtRef1('#dtrc2',d.ref2)}
+function dtRef1(sel,R){const c=$('#dlg2').querySelector(sel);if(!c||!R)return;const x=c.getContext('2d'),im=x.createImageData(DW,DH);R.forEach((v,i)=>{im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255});x.putImageData(im,0,0);c.hidden=false}
 function dtCanvas(d){const c=$('#dlg2').querySelector('#dtc');if(!c)return;cancelAnimationFrame(DET.raf);
   const pt=e=>{const b=c.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)),Math.min(1,Math.max(0,(e.clientY-b.top)/b.height))]};
   c.onpointerdown=e=>{if(!dtS(d.s))return;c.setPointerCapture(e.pointerId);const p=pt(e);DET.drag=[p[0],p[1],p[0],p[1]]};
   c.onpointermove=e=>{if(!DET.drag)return;const p=pt(e);DET.drag[2]=p[0];DET.drag[3]=p[1]};
   c.onpointerup=c.onpointercancel=()=>{const g=DET.drag;DET.drag=null;if(!g)return;const z=[Math.min(g[0],g[2]),Math.min(g[1],g[3]),Math.abs(g[2]-g[0]),Math.abs(g[3]-g[1])];
-    if(z[2]<.02||z[3]<.02)return toast('Zone trop petite : dessine un rectangle plus grand.');d.z=z;d.ref=null;d.prev=null;d.stw=[];dtDlg()};
+    if(z[2]<.02||z[3]<.02)return toast('Zone trop petite : dessine un rectangle plus grand.');d.z=z;d.ref=null;d.ref2=null;d.prev=null;d.stw=[];dtDlg()};
   const x=c.getContext('2d'),box=(z,W,H)=>[z[0]*W,z[1]*H,z[2]*W,z[3]*H];
   const draw=()=>{if(!DET.ui||!c.isConnected)return;const s=dtS(d.s),v=s&&s.v;
     if(v&&v.videoWidth){const W=Math.min(960,v.videoWidth),H=Math.round(W*v.videoHeight/v.videoWidth);if(c.width!==W||c.height!==H){c.width=W;c.height=H}x.drawImage(v,0,0,W,H)}else{x.fillStyle='#000';x.fillRect(0,0,c.width,c.height)}
@@ -1418,10 +1426,11 @@ function dtCanvas(d){const c=$('#dlg2').querySelector('#dtc');if(!c)return;cance
       const z=DET.drag?[Math.min(DET.drag[0],DET.drag[2]),Math.min(DET.drag[1],DET.drag[3]),Math.abs(DET.drag[2]-DET.drag[0]),Math.abs(DET.drag[3]-DET.drag[1])]:d.z;
       if(z){const a=box(z,W,H);x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.rect(0,0,W,H);x.rect(a[0],a[1],a[2],a[3]);x.fill('evenodd');x.lineWidth=lw;x.strokeStyle=d.ref&&d.sc>=d.t?'#4ade80':'#ffd24a';x.strokeRect(a[0],a[1],a[2],a[3])}}
     DET.raf=requestAnimationFrame(draw)};draw()}
-function dtTake(){const d=dtCur();if(!d)return;const g=dtGrab(d);if(!g)return toast('Pas encore d’image : attends une seconde.');if(dtStat(g)[1]<6)return toast('Zone trop unie (presque une seule couleur) : choisis une zone avec des détails, comme la barre de PV.');
+function dtTake(w){const d=dtCur();if(!d)return;const g=dtGrab(d);if(!g)return toast('Pas encore d’image : attends une seconde.');if(dtStat(g)[1]<6)return toast('Zone trop unie (presque une seule couleur) : choisis une zone avec des détails, comme la barre de PV.');
+  if(w===2){if(d.ref&&dtNcc(g,d.ref)*100>=d.t-10)return toast('Cet écran ressemble trop à la référence de rencontre : attends le message de fin (ex. « Vous prenez la fuite ! »).');d.ref2=g;d.h2=0;dtDlg();return toast('Écran de fin pris ! Désormais, ShinyDex attend de le voir avant de recompter.')}
   d.ref=g;d.arm=0;d.hit=0;d.low=0;d.last=0;dtDlg();toast('Référence prise ! Quitte puis refais une rencontre pour tester.')}
 function dtGo(){const h=HU.find(x=>x.id===DET.ui);if(!h)return;const L=dtOf(h.id),R=L.filter(d=>dtS(d.s)&&d.ref&&d.z);if(!R.length)return;
-  const p={ds:R.map(d=>({z:d.z.map(v=>Math.round(v*1e4)/1e4),r:dtEnc(d.ref),t:d.t,src:d.src,dev:d.dev}))};DP[h.id]=p;DP[dtGk(h)]=p;dtSave();
+  const p={ds:R.map(d=>({z:d.z.map(v=>Math.round(v*1e4)/1e4),r:dtEnc(d.ref),t:d.t,src:d.src,dev:d.dev,r2:d.ref2?dtEnc(d.ref2):''}))};DP[h.id]=p;DP[dtGk(h)]=p;dtSave();
   L.forEach(d=>{d.on=R.includes(d)?1:0;d.arm=d.sc<d.t;d.hit=0});if(!h.run){h.run=h.last=Date.now();saveHU()}
   DET.ui='';$('#dlg2').close();dtGc();if(view==='hu')render();dtPipBuild();toast(R.length>1?`Détection lancée sur ${R.length} consoles : chaque rencontre ajoutera +1.`:'Détection lancée : chaque rencontre ajoutera +1.')}
 // Mini-fenêtre (Document Picture-in-Picture, Chrome/Edge) : une seule par page, elle montre toutes les shasses détectées
@@ -1440,7 +1449,8 @@ $('#dlg2').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
   if(a==='dtsel'){DET.cur=b.dataset.d;return dtDlg()}
   if(a==='dtnew'){const n=dtNew(DET.ui);if(d&&dtS(d.s)&&STR.length===1)dtBind(n,dtS(d.s));DET.cur=n.id;return dtDlg()}
   if(a==='dtdel'&&d){const L=dtOf(DET.ui);if(L.length<2)return;const was=d.on;DS=DS.filter(x=>x!==d);DET.cur=dtOf(DET.ui)[0].id;if(was){if(view==='hu')render();dtPipBuild()}return dtDlg()}
-  if(a==='dtref'){const n=+b.dataset.d||0;clearInterval(DET.cd);if(!n)return dtTake();let k=n;const lab=()=>{const e2=$('#dlg2').querySelector('[data-dtcd]');if(e2)e2.textContent=k?'Photo dans '+k+' s…':''};lab();DET.cd=setInterval(()=>{k--;lab();if(!k){clearInterval(DET.cd);if(DET.ui)dtTake()}},1000)}});
+  if(a==='dtr2x'&&d){d.ref2=null;d.arm=1;return dtDlg()}
+  if(a==='dtref'){const n=+b.dataset.d||0,w=+b.dataset.w||1,sel=w===2?'[data-dtcd2]':'[data-dtcd]';clearInterval(DET.cd);document.querySelectorAll('[data-dtcd],[data-dtcd2]').forEach(e=>e.textContent='');if(!n)return dtTake(w);let k=n;const lab=()=>{const e2=$('#dlg2').querySelector(sel);if(e2)e2.textContent=k?'Photo dans '+k+' s…':''};lab();DET.cd=setInterval(()=>{k--;lab();if(!k){clearInterval(DET.cd);if(DET.ui)dtTake(w)}},1000)}});
 $('#dlg2').addEventListener('close',()=>{if(!DET.ui)return;DET.ui='';clearInterval(DET.cd);cancelAnimationFrame(DET.raf);dtGc();if(view==='hu')render();dtPipBuild()});
 function huCard(h){
   const p=P[h.sp-1],o=hOdds(h),pc=hPct(h),st=+h.step>1?+h.step:1;
