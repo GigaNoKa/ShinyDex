@@ -1031,9 +1031,9 @@ let ST={game:'',gen:0,tab:'sum'};
 function renderStats(){
   const gs=GAMES.filter(g=>[...ORG.keys()].some(e=>e.game===g));
   $('#sp').innerHTML=`<button class="btn spbk" data-act="stback">‹ Retour au Pokédex</button><div class="spb"><h2>Mes statistiques</h2><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-st="sum" aria-pressed="${ST.tab==='sum'}">Résumé</button><button class="chip" data-st="tl" aria-pressed="${ST.tab==='tl'}">Frise chronologique</button></span></div><div class="spf"><span class="lb">Afficher :</span><select data-sf="game" aria-label="Jeu"><option value="">Tous les jeux</option>${gs.map(g=>`<option${ST.game===g?' selected':''}>${esc(g)}</option>`).join('')}</select><select data-sf="gen" aria-label="Génération"><option value="0">Toutes les générations</option>${GEN.map((g,i)=>`<option value="${i+1}"${ST.gen===i+1?' selected':''}>${g[2]}</option>`).join('')}</select></div><div id="spc" class="${ST.tab==='sum'?'stp':''}">${ST.tab==='sum'?statsHTML():timelineHTML()}</div>`}
-function openStats(){document.body.classList.add('onstats');renderStats();window.scrollTo(0,0)}
+function openStats(){document.body.classList.add('onstats');renderStats();window.scrollTo(0,0);navSync()}
 const clearF=()=>{FIL={game:'',ball:'',hm:'',nat:'',sex:'',st:'',chk:'',miss:''};SORT='num';q='';$('#q').value='';render()};
-function head(){avUI();
+function head(){avUI();try{navSync()}catch(e){}
   {const l=lsn(LB),days=l?Math.floor((Date.now()-l)/864e5):0,chg=lsn(CHG),r=$('#bkr'),why=!l?1:days>=30?2:(chg>=10&&days>=7)?3:0;
    r.hidden=!(total()&&why&&Date.now()>=lsn(SNZ))||drvSynced();drvUI();
    r.innerHTML=`<span>⚠ <b>${why===1?'Tes données ne sont encore sauvegardées nulle part en dehors de ce navigateur.':why===2?'Dernier export il y a '+days+' jours.':chg+' modifications depuis ton dernier export (il y a '+days+' jours).'}</b> Si ce navigateur est vidé ou si tu changes d’appareil, tu perds tout.</span><span class="rb"><button class="btn pri" data-act="bkopen">Exporter maintenant</button><button class="btn" data-act="bksnz">Plus tard</button></span>`}
@@ -1496,6 +1496,24 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   const hadSW=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!rl){rl=true;location.reload()}});
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{}))}
+/* ===== Bouton « retour » (souris, navigateur, téléphone) =====
+   Chaque fenêtre ouverte et chaque changement de page (Pokédex, Vitrine, À shasser, En cours, statistiques) ajoute une étape
+   à l'historique du navigateur : « retour » ferme la fenêtre du dessus, ou revient à la page d'avant, au lieu de quitter le site.
+   Fenêtre fermée autrement (bouton, Échap) : on retire son étape tout de suite (NAV.wait), pour qu'un retour ne soit jamais « perdu ». */
+const NAV={pop:0,wait:0,ready:0};try{history.scrollRestoration='manual'}catch(e){}
+const navCur=()=>({sd:1,v:view,st:document.body.classList.contains('onstats')?1:0,d:['dlg','dlg2'].filter(i=>{const x=document.getElementById(i);return x&&x.open}).join(',')});
+function navSync(){if(!NAV.ready||NAV.pop||NAV.wait)return;const c=history.state&&history.state.sd?history.state:null,k=navCur();if(!c){history.replaceState(k,'');return}
+  if(c.v===k.v&&c.st===k.st){if(c.d===k.d)return;if(k.d.length>c.d.length&&k.d.startsWith(c.d))return history.pushState(k,'');
+    if(c.d.startsWith(k.d)&&!c.base){NAV.wait=1;return history.back()}return history.replaceState(Object.assign(k,c.base?{base:1}:{}),'')}
+  history.pushState(k,'')}
+addEventListener('popstate',e=>{const t=e.state;if(NAV.wait){NAV.wait=0;navSync();return}if(!t||!t.sd)return;
+  NAV.pop=1;try{const keep=(t.d||'').split(',').filter(Boolean);['dlg2','dlg'].forEach(i=>{const x=document.getElementById(i);if(x&&x.open&&!keep.includes(i))x.close()});
+    const st=document.body.classList.contains('onstats')?1:0;let r=0;if(st!==t.st){document.body.classList.toggle('onstats',!!t.st);r=1}
+    if(t.v&&t.v!==view){view=t.v;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));r=1}
+    if(r){render();if(t.st)renderStats();window.scrollTo(0,0)}}catch(x){}
+  setTimeout(()=>{NAV.pop=0;const k=navCur();if(k.d!==(t.d||''))history.replaceState(Object.assign(k,t.base?{base:1}:{}),'')},0)});
+{const mo=new MutationObserver(()=>navSync());['dlg','dlg2'].forEach(i=>{const x=document.getElementById(i);if(x)mo.observe(x,{attributes:true,attributeFilter:['open']})})}
+history.replaceState(Object.assign(navCur(),{base:1}),'');NAV.ready=1;
 </script>
 <script>
 /* En-tête collant : compact après un peu de défilement (seuils différents pour éviter les à-coups), hauteur dans --hh pour le panneau de gauche */
