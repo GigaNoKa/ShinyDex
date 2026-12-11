@@ -1203,7 +1203,7 @@ document.addEventListener('click',ev=>{
   if(a==='closef')$('#dlg2').close();
   if(a==='applyiv'){const fm=$('#f');let n=0;for(let i=0;i<6;i++){const r=fm.querySelector(`[data-rg="${i}"]`).textContent;if(/^\d+$/.test(r)){fm['iv'+i].value=r;n++}}$('#am').textContent=n?n+' IV remplis (seuls les IV à valeur unique sont reportés).':'Aucun IV à valeur unique : renseigne niveau, stats, nature et EV, ou garde les fourchettes.'}
   if(a==='impadd'){impPick();impAdd(false)}
-  if(a==='svview'){svf=t.dataset.id;$('#dlg').close();return render()}
+  if(a==='svview'){svf=t.dataset.id;$('#dlg').close();document.body.classList.remove('onstats');view='vit';render();window.scrollTo(0,0);const n=svCount(svf);return toast(n+' capture'+(n>1?'s':'')+' de cette sauvegarde affichée'+(n>1?'s':'')+'. Filtre « Sauvegarde » à gauche pour revenir à tout.')}
   if(a==='svdel'){if(t.dataset.ok){snap('Sauvegarde supprimée');const id=t.dataset.id;Object.values(S).flat().forEach(e=>{if(e.sv===id)delete e.sv});SV=SV.filter(s=>s.id!==id);if(svf===id)svf='';saveSV();save();render();openSaves();return toast('Sauvegarde supprimée.',true)}t.dataset.ok=1;t.textContent='Confirmer ? Les captures sont conservées';return}
   if(a==='svadd'){const n=$('#svn2').value.trim(),g=$('#svg').value;if(!n)return;SV.push({id:uid(),name:n,game:g,games:[g],manual:true,created:Date.now()});saveSV();render();return openSaves()}
   if(a==='cancel')$('#dlg2').close();
