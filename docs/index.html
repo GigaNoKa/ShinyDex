@@ -353,8 +353,8 @@ const femKey=(id,game,sex,fm)=>{if(sex!=='Femelle'||fm||id==201)return '';   /* 
 const FMU={};const femURL=(k,id)=>{const e=(FEMS[k]||{})[id];if(!e)return Promise.resolve('');return FMU[k+id]||(FMU[k+id]=getPart('fs','png',e[0],e[1]).then(b=>URL.createObjectURL(new Blob([b],{type:'image/png'}))))};
 const femImg=(k,id)=>(FEMS[k]||{})[id]?` data-fem="${k}:${id}"`:'';
 let femQ=0;const femLoad=()=>{femQ=0;document.querySelectorAll('img[data-fem]:not([data-fl])').forEach(im=>{im.dataset.fl=1;const[k,id]=im.dataset.fem.split(':');femURL(k,id).then(u=>{if(u&&!im.classList.contains('an'))im.src=u}).catch(()=>{})})};
-/* Même largeur pour tous les jeux d'une génération (celle du plus large), sans empêcher le retour à la ligne */
-let hgQ=0;const hgEq=()=>{hgQ=0;document.querySelectorAll('.hgg:not([data-eq])').forEach(g=>{const c=[...g.querySelectorAll('.hgc')];if(!c.length||!g.offsetParent)return;g.dataset.eq=1;c.forEach(x=>x.style.minWidth='');const w=Math.max(...c.map(x=>x.getBoundingClientRect().width));c.forEach(x=>x.style.minWidth=Math.ceil(w)+'px')})};
+/* Même largeur pour tous les jeux de la liste (celle du plus large, toutes générations), sans empêcher le retour à la ligne */
+let hgQ=0;const hgEq=()=>{hgQ=0;const W=new Set();document.querySelectorAll('.hgg:not([data-eq])').forEach(g=>W.add(g.parentNode));W.forEach(w=>{const G=[...w.querySelectorAll(':scope>.hgg')],c=G.flatMap(g=>[...g.querySelectorAll('.hgc')]);if(!c.length||!w.offsetParent)return;G.forEach(g=>g.dataset.eq=1);c.forEach(x=>x.style.minWidth='');const m=Math.ceil(Math.max(...c.map(x=>x.getBoundingClientRect().width)));c.forEach(x=>x.style.minWidth=m+'px')})};
 document.fonts&&document.fonts.ready.then(()=>{document.querySelectorAll('.hgg[data-eq]').forEach(g=>delete g.dataset.eq);hgEq()});
 new MutationObserver(()=>{if(!femQ)femQ=requestAnimationFrame(femLoad);if(!hgQ)hgQ=requestAnimationFrame(hgEq)}).observe(document.documentElement,{childList:true,subtree:true});
 const getPack=(n,x)=>PKC[n]||(PKC[n]=fetch('p/'+n+'.'+(x||'gif')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}));
