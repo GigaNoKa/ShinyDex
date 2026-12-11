@@ -1232,7 +1232,11 @@ matchMedia('(min-width:1000px)').addEventListener('change',()=>render());
 function loadU(){return fetch('p/u.png').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{for(let i=0;i<UO.length;i+=2)U[i/2]=URL.createObjectURL(new Blob([b.slice(UO[i],UO[i]+UO[i+1])],{type:'image/png'}))}).catch(()=>{})}
 /* Le Pokédex s'affiche tout de suite ; les sprites fixes (p/u.png) arrivent ensuite et remplacent les images vides. */
 {const U0=U[0];render();loadU().then(()=>document.querySelectorAll('img[data-u]').forEach(i=>{if(i.getAttribute('src')===U0)i.src=U[i.dataset.u]}))}
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  /* Nouvelle version publiée : dès que le nouveau service worker prend la main, on recharge une fois la page */
+  const hadSW=!!navigator.serviceWorker.controller;let rl=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!rl){rl=true;location.reload()}});
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{}))}
 </script>
 <script>
 /* En-tête collant : compact après un peu de défilement (seuils différents pour éviter les à-coups), hauteur dans --hh pour le panneau de gauche */
