@@ -197,7 +197,11 @@ dialog{width:min(960px,96vw)}
 .vpc:hover{opacity:.75}.vpc.on{opacity:1;filter:none;border-color:#ffd24a;box-shadow:0 0 0 1px #ffd24a inset}
 .vpc.on::after{content:"✓";position:absolute;top:4px;right:6px;width:20px;height:20px;border-radius:50%;background:#ffd24a;color:#1b1838;font-size:13px;font-weight:800;line-height:20px}
 .vpc b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vpc small{font-size:10px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#dlg2:has(.vpk),#dlg2:has(.shn){width:min(1100px,96vw)}.db:has(.vpk){scroll-padding:10px 0 90px}.vpo{display:flex!important;flex-direction:row!important}.shn .btn{font-size:20px;line-height:1;padding:6px 14px}.shb{gap:10px;justify-content:center;margin-top:16px}.shm .shb{margin:0 0 6px}.shm img{max-width:min(100%,640px);margin-top:10px}.vpf{position:sticky;bottom:-22px;display:flex;align-items:center;gap:12px;justify-content:flex-end;margin:12px -4px -4px;padding:12px 4px;background:var(--bg);border-top:1px solid var(--line)}.vpf span{margin-right:auto;font-size:14px}
+#dlg2:has(.vpk),#dlg2:has(.shn){width:min(1100px,96vw)}.db:has(.vpk){scroll-padding:10px 0 90px}.vpo{display:flex!important;flex-direction:row!important}.shn .btn{font-size:20px;line-height:1;padding:6px 14px}.shw{position:relative;width:fit-content;max-width:100%;margin:0 auto}.shm .shw{max-width:min(100%,640px)}.shw.dd img{cursor:grab;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.shm .shw img{max-width:100%;margin-top:0}.shm .shw{margin-top:10px}
+.shsrc,.shhi{position:absolute;pointer-events:none;border-radius:10px}.shsrc{background:rgba(15,13,36,.72)}.shhi{outline:3px dashed #ffd24a;outline-offset:-3px;background:rgba(255,210,74,.12)}
+.shgh{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;border-radius:12px;background-repeat:no-repeat;image-rendering:pixelated;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 2px #ffd24a;background-color:#1d1942;opacity:.95}
+body.shdrag,body.shdrag *{cursor:grabbing!important;user-select:none}.shn .btn.dr{outline:3px solid #ffd24a;background:rgba(255,210,74,.2)}.shtip{text-align:center;margin:12px 0 0}
+.shb{gap:10px;justify-content:center;margin-top:16px}.shm .shb{margin:0 0 6px}.shm img{max-width:min(100%,640px);margin-top:10px}.vpf{position:sticky;bottom:-22px;display:flex;align-items:center;gap:12px;justify-content:flex-end;margin:12px -4px -4px;padding:12px 4px;background:var(--bg);border-top:1px solid var(--line)}.vpf span{margin-right:auto;font-size:14px}
 @media (max-width:520px){.vpt{gap:6px}.vpt .btn{padding:6px 10px;font-size:13px}.vpo{margin-left:0;width:100%}.vpo select{flex:1}.vpg{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.vpc b{font-size:11px}.vpf{bottom:-20px}.vpf .btn{padding:10px 14px}}
 .shn{justify-content:center;gap:14px;align-items:center;margin-bottom:12px}
 .shp img{max-width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto}
@@ -1057,7 +1061,7 @@ const WEL=[
  ['À shasser','Ce qu’il te reste à shasser, jeu par jeu, avec le Pokédex régional (dans son ordre) ou national. Le bouton <b>Shasser</b> lance une shasse en un clic.'],
  ['Shasses en cours','Compteur de rencontres (touche Espace ou +), chrono, taux selon la méthode et le Charme Chroma, chances de l’avoir déjà croisé. Plusieurs jeux et plusieurs shasses en même temps. « Je l’ai trouvé ! » ouvre la fiche de capture déjà remplie.'],
  ['Détection auto','ShinyDex compte tes rencontres tout seul en regardant ton jeu : carte d’acquisition, webcam ou fenêtre de l’émulateur. Plusieurs consoles par shasse, plusieurs shasses à la fois, et une mini-fenêtre par-dessus ton jeu. La vidéo ne quitte jamais ton appareil.'],
- ['Statistiques et partage','Graphiques de tes captures, records de rencontres, moyennes… et une <b>image de ta vitrine</b> à partager : clique sur les shiny que tu veux y voir (tous, un par espèce, tes épinglés…). Au-delà de 96 shiny, l’appli fait plusieurs images, à télécharger une par une ou toutes d’un coup en .zip.'],
+ ['Statistiques et partage','Graphiques de tes captures, records de rencontres, moyennes… et une <b>image de ta vitrine</b> à partager : clique sur les shiny que tu veux y voir (tous, un par espèce, tes épinglés…). Sur l’aperçu, <b>fais glisser un Pokémon</b> pour changer sa place (appui long sur téléphone). Au-delà de 96 shiny, l’appli fait plusieurs images, à télécharger une par une ou toutes d’un coup en .zip.'],
  ['Sauvegardes','Tes données restent dans ton navigateur. Exporte-les en fichier, synchronise-les avec <b>Google Drive</b> (et tes .sav avec), reviens en arrière grâce aux <b>points de restauration</b>, retrouve les 2 dernières versions de chaque partie.'],
  ['Ton profil','Un pseudo et une photo de profil, affichés en haut à gauche.'],
  ['Partout, même hors ligne','Installe ShinyDex comme une appli sur ton téléphone ou ton ordinateur : il marche aussi sans internet. Le bouton retour de ta souris ou de ton téléphone ferme les fenêtres et revient à la page d’avant.']];
@@ -1265,14 +1269,14 @@ async function shareOne(eid){
   shareDlg(cv,'shiny-'+plainName(e.nick||nm)+'.png','Image de partage · '+(e.nick||nm))}
 const plainName=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'shiny';
 /* ===== Image de ma vitrine : le joueur choisit les shiny (cartes cliquables), plusieurs images de 96 si besoin, tout en .zip ===== */
-const VSK='shinydex-vitsel',VCAP=96,VIT={sel:null,ord:'dex'};
+const VSK='shinydex-vitsel',VCAP=96,VIT={sel:null,ord:'dex',po:[]};
 const vAll=()=>{const a=[];ORG.forEach((o,e)=>a.push({e,o,sp:spOf(e,o)}));return a};
 const vDef=A=>{const by=new Map();A.forEach(x=>{const c=by.get(x.sp);if(!c||(x.e.pin&&!c.e.pin))by.set(x.sp,x)});return new Set([...by.values()].map(x=>x.e.id))};
 function vLoad(A){if(VIT.sel)return;let s=null;try{const r=JSON.parse(localStorage.getItem(VSK)||'null');if(Array.isArray(r))s=new Set(r.filter(x=>typeof x==='string'&&x.length<80))}catch(x){}
-  const ids=new Set(A.map(x=>x.e.id));VIT.sel=s?new Set([...s].filter(i=>ids.has(i))):vDef(A);try{const o=localStorage.getItem(VSK+'-o');if(['dex','new','old'].includes(o))VIT.ord=o}catch(x){}}
-const vSave=()=>{try{localStorage.setItem(VSK,JSON.stringify([...VIT.sel]));localStorage.setItem(VSK+'-o',VIT.ord)}catch(x){}};
+  const ids=new Set(A.map(x=>x.e.id));VIT.sel=s?new Set([...s].filter(i=>ids.has(i))):vDef(A);try{const o=localStorage.getItem(VSK+'-o');if(['dex','new','old','perso'].includes(o))VIT.ord=o;const q=JSON.parse(localStorage.getItem(VSK+'-p')||'[]');if(Array.isArray(q))VIT.po=q.filter(x=>typeof x==='string'&&x.length<80).slice(0,5000)}catch(x){}}
+const vSave=()=>{try{localStorage.setItem(VSK,JSON.stringify([...VIT.sel]));localStorage.setItem(VSK+'-o',VIT.ord);localStorage.setItem(VSK+'-p',JSON.stringify(VIT.po))}catch(x){}};
 const vTime=e=>{const t=e.dt?Date.parse(e.dt):NaN;return isNaN(t)?null:t};
-function vSort(L){const k=VIT.ord;return L.slice().sort((a,b)=>{if(k!=='dex'){const ta=vTime(a.e),tb=vTime(b.e);if(ta!==tb){if(ta==null)return 1;if(tb==null)return -1;return k==='new'?tb-ta:ta-tb}}return a.sp-b.sp||(b.e.pin?1:0)-(a.e.pin?1:0)})}
+function vSort(L){const k=VIT.ord,pm=new Map(VIT.po.map((id,i)=>[id,i]));return L.slice().sort((a,b)=>{if(k==='perso'){const ia=pm.has(a.e.id)?pm.get(a.e.id):1e9,ib=pm.has(b.e.id)?pm.get(b.e.id):1e9;if(ia!==ib)return ia-ib}else if(k!=='dex'){const ta=vTime(a.e),tb=vTime(b.e);if(ta!==tb){if(ta==null)return 1;if(tb==null)return -1;return k==='new'?tb-ta:ta-tb}}return a.sp-b.sp||(b.e.pin?1:0)-(a.e.pin?1:0)})}
 function shareVit(){const A=vAll();if(!A.length){toast('Aucune capture à partager.');return}vLoad(A);vPick()}
 function vCount(){const n=VIT.sel.size,p=Math.ceil(n/VCAP);const t=$('#vpn');if(t)t.innerHTML=`<b>${fnum(n)}</b> shiny choisi${n>1?'s':''}${p>1?` · <b>${p}</b> images de ${VCAP} max`:''}`;const g=$('#vgo');if(g){g.disabled=!n;g.textContent=p>1?`Créer les ${p} images`:'Créer l’image'}}
 function vPick(){
@@ -1280,7 +1284,7 @@ function vPick(){
   d.innerHTML=`<div class="dh"><h2>Image de ma vitrine</h2><button class="btn" style="margin-left:auto" data-act="closef">Fermer</button></div><div class="db vpk">
   <p class="hint" style="margin:0 0 10px">Clique sur les shiny à mettre dans l’image (les cartes en couleur sont choisies). Au-delà de ${VCAP}, l’appli fait plusieurs images, à télécharger une par une ou toutes ensemble (.zip). Ton choix est gardé pour la prochaine fois.</p>
   <div class="row vpt"><button class="btn" data-act="vsel" data-vs="all">Tout choisir</button><button class="btn" data-act="vsel" data-vs="none">Tout retirer</button><button class="btn" data-act="vsel" data-vs="sp" title="Un seul shiny par espèce (l’épinglé s’il y en a un)">Un par espèce</button><button class="btn" data-act="vsel" data-vs="pin" title="Seulement les shiny épinglés">Épinglés</button>
-  <label class="vpo">Ordre <select id="vord"><option value="dex"${VIT.ord==='dex'?' selected':''}>Numéro du Pokédex</option><option value="new"${VIT.ord==='new'?' selected':''}>Plus récents d’abord</option><option value="old"${VIT.ord==='old'?' selected':''}>Plus anciens d’abord</option></select></label></div>
+  <label class="vpo">Ordre <select id="vord"><option value="dex"${VIT.ord==='dex'?' selected':''}>Numéro du Pokédex</option><option value="new"${VIT.ord==='new'?' selected':''}>Plus récents d’abord</option><option value="old"${VIT.ord==='old'?' selected':''}>Plus anciens d’abord</option><option value="perso"${VIT.ord==='perso'?' selected':''}>Mon ordre (glisser-déposer)</option></select></label></div>
   <div class="vpg">${A.map(x=>{const on=VIT.sel.has(x.e.id),nm=x.e.nick||P[x.sp-1][1];return `<button type="button" class="vpc${on?' on':''}" data-act="vtog" data-vid="${esc(x.e.id)}" aria-pressed="${on}" title="${esc(nm+' · '+x.e.game)}">${spr(x.sp,x.e.game,64,fmOf(x.e,x.sp),x.e.sex)}<b>${esc(nm)}</b><small>#${String(x.sp).padStart(3,'0')} · ${esc(x.e.game)}${x.e.pin?' · ★':''}</small></button>`}).join('')}</div>
   <div class="vpf"><span id="vpn"></span><button class="btn pri" id="vgo" data-act="vgo">Créer l’image</button></div></div>`;
   $('#dlg').classList.add('under');if(!d.open)d.showModal();vCount()}
@@ -1296,12 +1300,37 @@ async function vCanvas(list,pg,pgs,A){
     await drawSpr(c,it.sp,it.e.game,fmOf(it.e,it.sp),x+(cell-sz)/2,y+2,sz,it.e.sex);
     c.fillStyle='#efeaff';c.textAlign='center';const lab=it.e.nick||P[it.sp-1][1];fitTxt(c,lab,cell-12,cell>200?26:20,600);c.fillText(lab,x+cell/2,y+sz+(cell>200?38:30))}
   if(pgs>1){c.fillStyle='#9a95c9';c.font=`600 26px ${FF}`;c.fillText(`Image ${pg} / ${pgs}`,W/2,H-34)}
-  return cv}
+  cv.geo={cols,cell,pad,top,W,H,n};return cv}
+async function vPage(V,p){const pgs=Math.ceil(V.L.length/VCAP),cv=await vCanvas(V.L.slice(p*VCAP,(p+1)*VCAP),p+1,pgs,V.A),bl=await new Promise(r=>cv.toBlob(r,'image/png'));if(!bl)return null;return{blob:bl,fname:pgs>1?`mon-shinydex-${p+1}-sur-${pgs}.png`:'mon-shinydex.png',geo:cv.geo}}
 async function vGo(){
   const A=vAll(),L=vSort(A.filter(x=>VIT.sel.has(x.e.id)));if(!L.length)return;vSave();
-  const pgs=Math.ceil(L.length/VCAP),out=[],b=$('#vgo');try{await document.fonts.ready}catch(x){}
-  for(let p=0;p<pgs;p++){if(b)b.textContent=`Création… ${p+1} / ${pgs}`;const cv=await vCanvas(L.slice(p*VCAP,(p+1)*VCAP),p+1,pgs,A),bl=await new Promise(r=>cv.toBlob(r,'image/png'));if(!bl){toast('Impossible de créer l’image.');vCount();return}out.push({blob:bl,fname:pgs>1?`mon-shinydex-${p+1}-sur-${pgs}.png`:'mon-shinydex.png'})}
-  shareDlg(out,'','Image de ma vitrine',1)}
+  const V={A,L},pgs=Math.ceil(L.length/VCAP),out=[],b=$('#vgo');try{await document.fonts.ready}catch(x){}
+  for(let p=0;p<pgs;p++){if(b)b.textContent=`Création… ${p+1} / ${pgs}`;const r=await vPage(V,p);if(!r){toast('Impossible de créer l’image.');vCount();return}out.push(r)}
+  shareDlg(out,'','Image de ma vitrine',1,V)}
+/* Glisser-déposer sur l’aperçu : change la place d’un Pokémon (souris : glisser ; téléphone : appui long puis glisser ; sur ‹ › = autre image) */
+const VDR={};
+function vCellAt(g,img,cx,cy){const r=img.getBoundingClientRect(),k=g.W/r.width,x=(cx-r.left)*k,y=(cy-r.top)*k;let c=Math.floor((x-g.pad)/g.cell),w=Math.floor((y-g.top)/(g.cell+14));c=Math.max(0,Math.min(g.cols-1,c));w=Math.max(0,w);return Math.max(0,Math.min(g.n-1,w*g.cols+c))}
+function vBox(el,g,i){el.style.left=(g.pad+(i%g.cols)*g.cell)/g.W*100+'%';el.style.top=(g.top+Math.floor(i/g.cols)*(g.cell+14)-6)/g.H*100+'%';el.style.width=g.cell/g.W*100+'%';el.style.height=(g.cell+8)/g.H*100+'%';el.hidden=false}
+function vDragEnd(){clearTimeout(VDR.tm);cancelAnimationFrame(VDR.af);if(VDR.gh)VDR.gh.remove();document.querySelectorAll('.shsrc,.shhi').forEach(x=>x.hidden=true);document.querySelectorAll('.shn .btn.dr').forEach(x=>x.classList.remove('dr'));document.body.classList.remove('shdrag');const r={...VDR};for(const k in VDR)delete VDR[k];return r}
+function vDragStart(){const g=SHB.geo,img=$('.shw img');if(!g||!img)return;VDR.on=1;document.body.classList.add('shdrag');vBox($('.shsrc'),g,VDR.i);
+  const r=img.getBoundingClientRect(),k=r.width/g.W,gh=document.createElement('div');gh.className='shgh';const w=g.cell*k;gh.style.cssText=`width:${w}px;height:${w}px;background-image:url("${SHB.url}");background-size:${r.width}px ${r.height}px;background-position:${-(g.pad+(VDR.i%g.cols)*g.cell)*k}px ${-(g.top+Math.floor(VDR.i/g.cols)*(g.cell+14))*k}px`;($('#dlg2').open?$('#dlg2'):document.body).appendChild(gh);VDR.gh=gh;VDR.w=w;vDragMove(VDR.x,VDR.y);vAuto();if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}}
+function vAuto(){if(!VDR.on)return;const db=$('#dlg2 .db');if(db){const r=db.getBoundingClientRect(),e=60;let v=0;if(VDR.y<r.top+e)v=-Math.ceil((r.top+e-VDR.y)/4);else if(VDR.y>r.bottom-e)v=Math.ceil((VDR.y-(r.bottom-e))/4);if(v){db.scrollTop+=v;vDragMove(VDR.x,VDR.y)}}VDR.af=requestAnimationFrame(vAuto)}
+function vDragMove(x,y){VDR.x=x;VDR.y=y;if(!VDR.on)return;VDR.gh.style.transform=`translate(${x-VDR.w*.25}px,${y-VDR.w*(VDR.touch?1.15:.25)}px) scale(.8)`;VDR.gh.style.transformOrigin='0 0';const el=document.elementFromPoint(x,y),nb=el&&el.closest('.shn .btn[data-pg]');document.querySelectorAll('.shn .btn.dr').forEach(b=>b!==nb&&b.classList.remove('dr'));
+  if(nb&&!nb.disabled){nb.classList.add('dr');VDR.t='pg'+nb.dataset.pg;$('.shhi').hidden=true;return}const img=$('.shw img'),r=img.getBoundingClientRect();if(x<r.left||x>r.right||y<r.top||y>r.bottom){VDR.t=null;$('.shhi').hidden=true;return}VDR.t=vCellAt(SHB.geo,img,x,y);vBox($('.shhi'),SHB.geo,VDR.t)}
+async function vDrop(d){const V=SHB.V;if(!V||d.t==null)return;const p=SHB.i,gi=p*VCAP+d.i;let to,pages;
+  if(d.t==='pg-1'){to=p*VCAP-1;pages=[p-1,p]}else if(d.t==='pg1'){to=(p+1)*VCAP;pages=[p,p+1]}else{if(d.t===d.i)return;to=p*VCAP+d.t;pages=[p]}
+  to=Math.max(0,Math.min(V.L.length-1,to));const[it]=V.L.splice(gi,1);V.L.splice(to,0,it);
+  VIT.po=V.L.map(x=>x.e.id);VIT.ord='perso';vSave();const m=$('#shm');if(m){m.style.color='';m.textContent='Mise à jour de l’image…'}
+  for(const q of pages){const r=await vPage(V,q);if(r)SHB.list[q]=r}shRender();const m2=$('#shm');if(m2)m2.textContent=pages.length>1?`${P[it.sp-1][1]} est passé sur l’image ${Math.floor(to/VCAP)+1}.`:''}
+document.addEventListener('pointerdown',ev=>{const img=ev.target.closest&&ev.target.closest('.shw.dd img');if(!img||ev.button>0||!SHB||!SHB.geo)return;
+  const i=vCellAt(SHB.geo,img,ev.clientX,ev.clientY);Object.assign(VDR,{i,x:ev.clientX,y:ev.clientY,x0:ev.clientX,y0:ev.clientY,pid:ev.pointerId,touch:ev.pointerType!=='mouse'});
+  if(VDR.touch)VDR.tm=setTimeout(()=>{if(!VDR.on&&VDR.pid!=null)vDragStart()},380);else ev.preventDefault()});
+document.addEventListener('pointermove',ev=>{if(VDR.pid!==ev.pointerId)return;if(!VDR.on){if(Math.hypot(ev.clientX-VDR.x0,ev.clientY-VDR.y0)>6){if(VDR.touch){vDragEnd();return}VDR.x=ev.clientX;VDR.y=ev.clientY;vDragStart()}return}vDragMove(ev.clientX,ev.clientY)});
+document.addEventListener('pointerup',ev=>{if(VDR.pid!==ev.pointerId)return;const d=vDragEnd();if(d.on)vDrop(d)});
+document.addEventListener('pointercancel',ev=>{if(VDR.pid===ev.pointerId)vDragEnd()});
+document.addEventListener('touchmove',ev=>{if(VDR.on)ev.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',ev=>{if(VDR.pid!=null&&ev.target.closest&&ev.target.closest('.shw.dd'))ev.preventDefault()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&VDR.on){ev.preventDefault();ev.stopPropagation();vDragEnd()}},true);
 document.addEventListener('change',ev=>{if(ev.target.id==='vord'){VIT.ord=ev.target.value;vSave();const g=$('.vpg'),y=g&&g.scrollTop;vPick();const g2=$('.vpg');if(g2)g2.scrollTop=y}});
 /* .zip sans compression (les PNG sont déjà compressés) */
 async function mkZip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
@@ -1311,13 +1340,13 @@ async function mkZip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0
   const cs=cd.reduce((s,x)=>s+x.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cd,e],{type:'application/zip'})}
 let SHB=null;
-async function shareDlg(cv,fname,title,back){
+async function shareDlg(cv,fname,title,back,V){
   let L;if(Array.isArray(cv))L=cv;else{const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob){toast('Impossible de créer l’image.');return}L=[{blob,fname}]}
-  SHB={list:L,i:0,title,back};Object.assign(SHB,L[0]);shRender()}
+  SHB={list:L,i:0,title,back,V};Object.assign(SHB,L[0]);shRender()}
 function shRender(){const L=SHB.list,i=SHB.i,m=L.length>1,d=$('#dlg2');Object.assign(SHB,L[i]);if(SHB.url)URL.revokeObjectURL(SHB.url);SHB.url=URL.createObjectURL(SHB.blob);
   const nav=m?`<div class="row shn"><button class="btn" data-act="shpg" data-pg="-1"${i?'':' disabled'} aria-label="Image précédente">‹</button><b>Image ${i+1} / ${L.length}</b><button class="btn" data-act="shpg" data-pg="1"${i<L.length-1?'':' disabled'} aria-label="Image suivante">›</button></div>`:'',
     btns=`<div class="row shb">${m?'<button class="btn pri" data-act="shzip">Tout télécharger (.zip)</button>':''}<button class="btn${m?'':' pri'}" data-act="shsave">${m?'Enregistrer cette image':'Enregistrer l’image'}</button><button class="btn" data-act="shcopy">Copier l’image</button>${navigator.share&&navigator.canShare?`<button class="btn" data-act="shshare">${m?'Partager les images…':'Partager…'}</button>`:''}</div><div class="msg" id="shm" style="text-align:center"></div>`,
-    img=`<img src="${SHB.url}" alt="Aperçu de l’image de partage">`;
+    dd=!!(SHB.geo&&SHB.V),img=`${dd?'<p class="hint shtip">Astuce : <b>fais glisser un Pokémon</b> pour changer sa place (sur téléphone : appui long, puis glisse).'+(m?' Lâche-le sur ‹ ou › pour l’envoyer sur l’image d’avant ou d’après.':'')+'</p>':''}<div class="shw${dd?' dd':''}"><img src="${SHB.url}" alt="Aperçu de l’image de partage" draggable="false">${dd?'<div class="shsrc" hidden></div><div class="shhi" hidden></div>':''}</div>`;
   d.innerHTML=`<div class="dh"><h2>${esc(SHB.title)}</h2><div class="row" style="margin-left:auto;gap:8px">${SHB.back?'<button class="btn" data-act="vback">← Modifier mon choix</button>':''}<button class="btn" data-act="closef">Fermer</button></div></div><div class="db shp${m?' shm':''}">${m?nav+btns+img:img+btns}<p class="hint" style="text-align:center">Si l’enregistrement ne démarre pas : clic droit sur l’image (ou appui long sur mobile), puis « Enregistrer l’image ».</p></div>`;
   $('#dlg').classList.add('under');if(!d.open)d.showModal()}
 function opts(a,v){return a.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}
