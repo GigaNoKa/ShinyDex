@@ -232,7 +232,7 @@ h2,.huhd h2,.dh h2,.spb h2{font-size:40px}
 <style>
 .sh2{font-family:var(--font-titre);font-size:20px;font-weight:400;letter-spacing:.02em;text-transform:none;color:var(--ink);margin:0 0 12px;line-height:1}
 .hbtn .hgo{display:inline-flex;align-items:center;gap:7px}
-.mqgo{display:block;margin:6px auto 2px;padding:5px 14px;font-size:13px;font-weight:600;background:var(--glow);border-color:var(--glow);color:#2a2000}
+.mqgo{display:block;margin:10px auto 4px;padding:7px 18px;font-size:13px;font-weight:600;background:var(--glow);border-color:var(--glow);color:#2a2000}
 .mqgo:hover{filter:brightness(1.05)}
 </style>
 <style>
@@ -855,7 +855,7 @@ function render(){
     const owned=Object.keys(IX).filter(k=>IX[k].length).length;
     const chips=DXG.map(([id,lab])=>{const l=DXL[id],have=l.filter(i=>(IX[i]||[]).length).length;return `<button class="chip" data-mg="${id}" aria-pressed="${MQG===id}" title="Espèces du Pokédex régional de ces jeux que tu as déjà en shiny (capturées dans n’importe quel jeu)">${lab} · ${have}/${l.length}</button>`}).join('');
     el.className='';
-    el.innerHTML=`<p class="mqh"><b>${649-owned}</b> espèce${649-owned>1?'s':''} à shasser sur 649${items.length!==649-owned?` · <b>${items.length}</b> affichée${items.length>1?'s':''}`:''}.</p><div class="mqg"><button class="chip" data-mg="0" aria-pressed="${!MQG}">Tous les jeux</button>${chips}</div><p class="hint">Choisis un jeu pour voir ce qu’il te reste à shasser dedans. La disponibilité vient du Pokédex régional de chaque jeu : elle ne compte ni les échanges, ni les événements, ni le Pokédex national débloqué après l’histoire.</p>${items.length?`<div class="grid">${items.map(it=>card(it.p,null,0,0,`<button class="btn sm mqgo" data-act="hstart" data-sp="${it.p[0]}" title="Démarrer une shasse de ${esc(it.p[1])}">Shasser</button><div class="av" title="Présent dans le Pokédex régional de : ${esc(DXG.filter(d=>DXS[d[0]].has(it.p[0])).map(d=>d[1]).join(', ')||'aucun jeu')}">${esc(DXG.filter(d=>DXS[d[0]].has(it.p[0])).map(d=>d[2]).join(' · ')||'Échange / événement')}</div>`)).join('')}</div>`:'<p class="empty">Plus rien à shasser ici : bravo !</p>'}`;
+    el.innerHTML=`<p class="mqh"><b>${649-owned}</b> espèce${649-owned>1?'s':''} à shasser sur 649${items.length!==649-owned?` · <b>${items.length}</b> affichée${items.length>1?'s':''}`:''}.</p><div class="mqg"><button class="chip" data-mg="0" aria-pressed="${!MQG}">Tous les jeux</button>${chips}</div><p class="hint">Choisis un jeu pour voir ce qu’il te reste à shasser dedans. La disponibilité vient du Pokédex régional de chaque jeu : elle ne compte ni les échanges, ni les événements, ni le Pokédex national débloqué après l’histoire.</p>${items.length?`<div class="grid">${items.map(it=>card(it.p,null,0,0,`<button class="btn mqgo" data-act="hstart" data-sp="${it.p[0]}" title="Démarrer une shasse de ${esc(it.p[1])} · Pokédex régional : ${esc(DXG.filter(d=>DXS[d[0]].has(it.p[0])).map(d=>d[1]).join(', ')||'échange / événement')}">Shasser</button>`)).join('')}</div>`:'<p class="empty">Plus rien à shasser ici : bravo !</p>'}`;
     rs.textContent='';return}
   const out=[];
   if(view==='vit'){let es=[];items.forEach(it=>[...it.L].sort((x,y)=>(x.dt||'')<(y.dt||'')?-1:1).forEach(e=>es.push({p:it.p,e})));
