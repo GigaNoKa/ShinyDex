@@ -251,6 +251,16 @@ header{max-width:none;padding:22px max(28px,calc((100vw - 1800px)/2 + 28px)) 24p
 @media (min-width:1400px){.cnt .hc{grid-template-columns:1fr auto 1fr;grid-template-areas:"pill mid search"}}
 @media (max-width:999px){.hmid{align-items:flex-start;text-align:left;order:0}.hmid #modes{justify-content:flex-start}.cnt .hc input[type=search]{order:1;max-width:none;justify-self:stretch}.cnt .hc .rrow{order:2;align-self:flex-end}}
 
+.qw{position:relative;width:100%}.cnt .hc .qw{grid-area:search;justify-self:end;align-self:end;max-width:320px}.qw input[type=search]{width:100%;max-width:none!important}
+@media (min-width:1000px) and (max-width:1399px){.cnt .hc .qw{max-width:520px}}
+@media (max-width:999px){.cnt .hc .qw{order:1;max-width:none;justify-self:stretch}.qn{position:static!important;text-align:right;margin-top:5px}}
+.qn{position:absolute;right:8px;top:100%;margin-top:4px;font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}.qn[hidden]{display:none}
+.qa{z-index:40;text-align:left}.acm{z-index:60;max-height:300px}.acm .hpo{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:5px 10px}.acm .hpo b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acm .hpo small{font-size:11px;white-space:nowrap;min-width:150px;text-align:right}.acm .hpo .ty{justify-self:end}@media (max-width:520px){.acm .hpo{grid-template-columns:minmax(0,1fr) auto;row-gap:0}.acm .hpo small{grid-column:1/-1;min-width:0;text-align:left}}.acm .ty{font-size:11px;padding:1px 7px}.qah{padding:6px 10px 2px;font-size:12px;color:var(--mut);font-weight:600}.hpo .qst{color:#d39b00;font-size:12.5px;font-weight:800;white-space:nowrap}
+.hpo .hpb{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,#6d4dff 18%,transparent);color:var(--ink);white-space:nowrap}.hpo .hpx{font-size:10.5px;font-style:normal;color:var(--mut);white-space:nowrap}
+.fch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.fch:empty{display:none}
+.fchip{display:inline-flex;align-items:center;gap:7px;padding:5px 6px 5px 12px;border:1px solid color-mix(in srgb,var(--glow) 65%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--glow) 16%,var(--panel));color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.fchip span{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:color-mix(in srgb,var(--ink) 12%,transparent);font-size:14px;line-height:1}.fchip:hover span{background:var(--bad);color:#fff}.fchip.fcx{background:none;border-style:dashed;padding-right:12px}
+.lnkb{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer}
 .rbadge{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:13px;font-weight:600;white-space:nowrap}.rbadge:empty{display:none}.rrow:has(.rbadge:empty){display:none}
 @media (max-width:700px){.bar2{position:static}}
 #tst{gap:6px}#tst span{margin-right:10px}
@@ -325,7 +335,7 @@ a.btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items:cent
     <button class="chip" data-v="hu" aria-pressed="false" title="Tes shasses en cours : compteur de rencontres, chrono et probabilités">En cours</button>
   </div></div>
   <div class="sbk"><div class="sh2">Filtrer</div>
-    <div class="sg"><label class="sf">Génération<select id="gens"></select></label><label class="sf" id="svw" hidden>Partie<select id="svs"></select></label><label class="sf" id="mqw" hidden title="Le nombre = espèces du Pokédex régional que tu as déjà en shiny dans ces jeux-là">Jeu<select id="mqs"></select></label></div>
+    <div class="sg"><label class="sf">Génération<select id="gens"></select></label><label class="sf" id="svw" hidden>Partie<select id="svs"></select></label><label class="sf">Type<select id="tys"></select></label><label class="sf" id="mqw" hidden title="Le nombre = espèces du Pokédex régional que tu as déjà en shiny dans ces jeux-là">Jeu<select id="mqs"></select></label></div>
     <div id="fr2">
       <div class="sg" style="margin-top:10px"><label class="sf">Trier par<select id="so">
         <option value="num">Numéro du Pokédex</option>
@@ -344,9 +354,9 @@ a.btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items:cent
   <div class="hc">
     <div class="rrow"><span class="rbadge" id="rsum"></span></div>
     <div class="hmid"><p class="hint" id="mh"></p><span id="modes"></span></div>
-    <input type="search" id="q" placeholder="Nom, numéro, surnom, lieu, jeu" aria-label="Rechercher">
+    <div class="qw"><input type="search" id="q" placeholder="Nom, numéro, surnom, lieu, jeu" aria-label="Rechercher (raccourci : touche /)" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="qa"><div id="qa" class="hpa qa" role="listbox" hidden></div><div id="qn" class="qn" aria-live="polite" hidden></div></div>
   </div>
-  <main><div id="g"></div><footer class="cred"><button type="button" class="lnk" data-act="welcome">Découvrir ShinyDex</button><div class="crl"><span>Projet de fan non officiel. <a href="confidentialite.html">Règles de confidentialité</a>. Pokémon © Nintendo / Game Freak / The Pokémon Company.</span><span>Modèles 3D des cartouches (CC BY 4.0) : <a href="https://sketchfab.com/3d-models/gameboy-cartridges-pokemon-zelda-kirby-80d1aac44e244074a8afec49eb236405" target="_blank" rel="noopener">Game Boy par c4m5ron</a>, <a href="https://sketchfab.com/3d-models/nintendo-ds-cartridge-364e487e31fd4135b6c6941a0ffaba82" target="_blank" rel="noopener">carte DS par Pcwer</a> (Sketchfab), étiquettes modifiées.</span></div></footer></main>
+  <main><div id="fch" class="fch" aria-label="Filtres actifs"></div><div id="g"></div><footer class="cred"><button type="button" class="lnk" data-act="welcome">Découvrir ShinyDex</button><div class="crl"><span>Projet de fan non officiel. <a href="confidentialite.html">Règles de confidentialité</a>. Pokémon © Nintendo / Game Freak / The Pokémon Company.</span><span>Modèles 3D des cartouches (CC BY 4.0) : <a href="https://sketchfab.com/3d-models/gameboy-cartridges-pokemon-zelda-kirby-80d1aac44e244074a8afec49eb236405" target="_blank" rel="noopener">Game Boy par c4m5ron</a>, <a href="https://sketchfab.com/3d-models/nintendo-ds-cartridge-364e487e31fd4135b6c6941a0ffaba82" target="_blank" rel="noopener">carte DS par Pcwer</a> (Sketchfab), étiquettes modifiées.</span></div></footer></main>
 </div>
 </div>
 <section id="sp"></section>
@@ -624,7 +634,7 @@ function fillMv(fm){const g=fm.game.value,sp=+fm.evo.value||+fm.dataset.sp;let i
   if(mvAll){const n=GG[g]||5;ids=MV.map((m,i)=>m[1]<=n?i:-1).filter(i=>i>=0)}else ids=movesFor(sp,g);
   $('#mvl').innerHTML=ids.map(i=>{const m=mvg(MV[i],g);return `<option value="${esc(m[0])}">${TY[m[2]]} · ${CLS[m[5]]} · Puiss. ${m[3]||'—'} · Préc. ${m[4]||'—'}</option>`}).join('');
   $('#mvh').textContent=mvAll?`${ids.length} attaques proposées : toutes celles du jeu.`:`${ids.length} attaques apprenables par ${P[sp-1][1]}${EV[sp-1]?' et ses formes précédentes':''}${g?' dans '+g:''}.`}
-const movesForm=e=>`<div class="w"><div class="mvt"><label>Attaques (facultatif)</label><label class="mva"><input type="checkbox" id="mva"${mvAll?' checked':''}>Toutes les attaques du jeu</label></div><div class="mvg" style="margin-top:4px">${[0,1,2,3].map(i=>`<input name="mv${i}" list="mvl" maxlength="30" autocomplete="off" placeholder="Attaque ${i+1}" aria-label="Attaque ${i+1}" value="${esc(e['mv'+i])}">`).join('')}</div><p class="hint" id="mvh" style="margin:6px 0 0"></p></div>`;
+const movesForm=e=>`<div class="w"><div class="mvt"><label>Attaques (facultatif)</label><label class="mva"><input type="checkbox" id="mva"${mvAll?' checked':''}>Toutes les attaques du jeu</label></div><div class="mvg" style="margin-top:4px">${[0,1,2,3].map(i=>`<input name="mv${i}" data-acl="mvl" spellcheck="false" maxlength="30" autocomplete="off" placeholder="Attaque ${i+1}" aria-label="Attaque ${i+1}" value="${esc(e['mv'+i])}">`).join('')}</div><p class="hint" id="mvh" style="margin:6px 0 0"></p></div>`;
 const movesView=e=>{const m=[0,1,2,3].map(i=>e['mv'+i]).filter(hv);return m.length?`<div>${m.map(x=>`<span class="mv">${esc(x)}</span>`).join('')}</div>`:''};
 /* ===== Stats de base selon la génération du jeu ===== */
 const BSP={"193":[[3,5,95]],"200":[[3,3,85]],"242":[[3,0,255]],"315":[[3,3,100]],"355":[[3,2,90]],"356":[[3,4,130]],"12":[[5,3,80]],"15":[[5,1,80]],"18":[[5,5,91]],"25":[[5,2,30],[5,4,40]],"26":[[5,5,100]],"31":[[5,1,82]],"34":[[5,1,92]],"36":[[5,3,85]],"40":[[5,3,75]],"45":[[5,3,100]],"62":[[5,1,85]],"65":[[5,4,85]],"71":[[5,4,60]],"76":[[5,1,110]],"181":[[5,2,75]],"182":[[5,2,85]],"184":[[5,3,50]],"189":[[5,4,85]],"267":[[5,3,90]],"295":[[5,4,63]],"398":[[5,4,50]],"407":[[5,2,55]],"508":[[5,1,100]],"521":[[5,1,105]],"526":[[5,4,70]],"537":[[5,1,85]],"542":[[5,4,70]],"545":[[5,1,90]],"553":[[5,2,70]],"24":[[6,1,85]],"51":[[6,1,80]],"83":[[6,1,65]],"85":[[6,5,100]],"101":[[6,5,140]],"103":[[6,4,65]],"164":[[6,3,76]],"168":[[6,4,60]],"211":[[6,2,75]],"219":[[6,0,50],[6,3,80]],"222":[[6,0,55],[6,2,85],[6,4,85]],"226":[[6,0,65]],"277":[[6,3,50]],"279":[[6,3,85]],"284":[[6,3,80],[6,5,60]],"301":[[6,5,70]],"313":[[6,2,55],[6,4,75]],"314":[[6,2,55],[6,4,75]],"337":[[6,0,70]],"338":[[6,0,70]],"358":[[6,0,65],[6,2,70],[6,4,80]],"527":[[6,0,55]],"558":[[6,1,95]],"614":[[6,1,110]],"615":[[6,0,70],[6,2,30]],"199":[[7,4,110]],"488":[[8,2,120],[8,4,130]]};
@@ -1057,11 +1067,11 @@ function psAsk(){if(PS||lss0('shinydex-psask'))return;const d=$('#dlg2');if(d.op
 /* Page « Bienvenue » : présente toutes les fonctionnalités. Affichée une fois après le choix du pseudo, puis via le lien du pied de page.
    À METTRE À JOUR à chaque nouvelle fonctionnalité (liste WEL). */
 const WEL=[
- ['Ton Pokédex shiny','Les 649 Pokémon des générations 1 à 5, avec leurs sprites shiny animés de chaque jeu. Clique sur un Pokémon pour ajouter une capture : jeu, Poké Ball, date, rencontres, méthode, lieu, nature, talent, IV/EV, capacités… Tout est facultatif. Un badge <b>×2</b> indique plusieurs exemplaires d’un même shiny : ils ne comptent qu’une fois dans les espèces, mais le compteur <b>Shiny totaux</b> compte tout.'],
- ['Vitrine, recherche et filtres','La <b>Vitrine</b> montre toutes tes captures. Recherche par nom, numéro, surnom ou lieu, filtre par génération, jeu, Poké Ball, méthode, nature, sexe… Mode <b>Classique</b> ou <b>Living dex</b> (seule la forme actuelle compte).'],
+ ['Ton Pokédex shiny','Les 649 Pokémon des générations 1 à 5, avec leurs sprites shiny animés de chaque jeu. Clique sur un Pokémon pour ajouter une capture : jeu, Poké Ball, date, rencontres, méthode, lieu, nature, talent, IV/EV, capacités… Talent et attaques se choisissent dans un menu (sans souci d’accents, type de chaque attaque en couleur). Tout est facultatif. Un badge <b>×2</b> indique plusieurs exemplaires d’un même shiny : ils ne comptent qu’une fois dans les espèces, mais le compteur <b>Shiny totaux</b> compte tout.'],
+ ['Vitrine, recherche et filtres','La <b>Vitrine</b> montre toutes tes captures. La <b>recherche</b> (touche <b>/</b> pour y aller, Échap pour l’effacer) comprend plusieurs mots (« pikachu cristal », « route 1 »), les numéros (« 25 », « 025 », « n°25 »), corrige les fautes de frappe (« Tu voulais dire Pikachu ? ») et propose les Pokémon dans un menu : Entrée ouvre leur fiche. Filtre par génération, <b>type</b>, jeu, Poké Ball, méthode, nature, sexe… (le nombre de résultats est à côté de chaque choix) : les filtres actifs s’affichent au-dessus de la grille, un clic sur × les retire. Mode <b>Classique</b> ou <b>Living dex</b> (seule la forme actuelle compte).'],
  ['Importer un .sav','Importe la sauvegarde de ta cartouche ou de ton émulateur (Cristal, Rubis, Saphir, Émeraude, Rouge Feu, Vert Feuille, HeartGold, SoulSilver ; Diamant, Perle et Platine en test) : tes shiny sont ajoutés avec toutes leurs infos. ShinyDex reconnaît ta partie, devine la version et complète les shiny que tu avais ajoutés à la main.'],
  ['À shasser','Ce qu’il te reste à shasser, jeu par jeu, avec le Pokédex régional (dans son ordre) ou national. Le bouton <b>Shasser</b> lance une shasse en un clic.'],
- ['Shasses en cours','Compteur de rencontres (touche Espace ou +), chrono, taux selon la méthode et le Charme Chroma, chances de l’avoir déjà croisé. Plusieurs jeux et plusieurs shasses en même temps. « Je l’ai trouvé ! » ouvre la fiche de capture déjà remplie.'],
+ ['Shasses en cours','Compteur de rencontres (touche Espace ou +), chrono, taux selon la méthode et le Charme Chroma, chances de l’avoir déjà croisé. Plusieurs jeux et plusieurs shasses en même temps. En tapant le Pokémon shassé, le menu indique ★ ceux que tu as déjà en shiny et ceux déjà en shasse, et met en premier ceux du Pokédex régional des jeux cochés. « Je l’ai trouvé ! » ouvre la fiche de capture déjà remplie.'],
  ['Détection auto','ShinyDex compte tes rencontres tout seul en regardant ton jeu : carte d’acquisition, webcam ou fenêtre de l’émulateur. Plusieurs consoles par shasse, plusieurs shasses à la fois, et une mini-fenêtre par-dessus ton jeu. La vidéo ne quitte jamais ton appareil.'],
  ['Statistiques et partage','Graphiques de tes captures, records de rencontres, moyennes… et une image de ta vitrine à partager : bouton <b>✦ Créer mon image</b> sous le compteur de shiny, puis clique sur les shiny que tu veux y voir (tous, un par espèce, tes épinglés…). Sur l’aperçu, <b>fais glisser un Pokémon</b> pour changer sa place (appui long sur téléphone). Au-delà de 96 shiny, l’appli fait plusieurs images, à télécharger une par une ou toutes d’un coup en .zip.'],
  ['Sauvegardes','Tes données restent dans ton navigateur. Exporte-les en fichier, synchronise-les avec <b>Google Drive</b> (et tes .sav avec), reviens en arrière grâce aux <b>points de restauration</b>, retrouve les 2 dernières versions de chaque partie.'],
@@ -1094,71 +1104,115 @@ function renderStats(){
   const gs=GAMES.filter(g=>[...ORG.keys()].some(e=>e.game===g));
   $('#sp').innerHTML=`<button class="btn spbk" data-act="stback">‹ Retour au Pokédex</button><div class="spb"><h2>Mes statistiques</h2><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-st="sum" aria-pressed="${ST.tab==='sum'}">Résumé</button><button class="chip" data-st="tl" aria-pressed="${ST.tab==='tl'}">Frise chronologique</button></span></div><div class="spf"><span class="lb">Afficher :</span><select data-sf="game" aria-label="Jeu"><option value="">Tous les jeux</option>${gs.map(g=>`<option${ST.game===g?' selected':''}>${esc(g)}</option>`).join('')}</select><select data-sf="gen" aria-label="Génération"><option value="0">Toutes les générations</option>${GEN.map((g,i)=>`<option value="${i+1}"${ST.gen===i+1?' selected':''}>${g[2]}</option>`).join('')}</select></div><div id="spc" class="${ST.tab==='sum'?'stp':''}">${ST.tab==='sum'?statsHTML():timelineHTML()}</div>`}
 function openStats(){document.body.classList.add('onstats');renderStats();window.scrollTo(0,0);navSync()}
-const clearF=()=>{FIL={game:'',ball:'',hm:'',nat:'',sex:'',st:'',chk:'',miss:''};SORT='num';q='';$('#q').value='';render()};
+const clearF=()=>{FIL={game:'',ball:'',hm:'',nat:'',sex:'',st:'',chk:'',miss:'',ty:''};SORT='num';q='';$('#q').value='';render()};
 function head(){avUI();try{navSync()}catch(e){}
   {const l=lsn(LB),days=l?Math.floor((Date.now()-l)/864e5):0,chg=lsn(CHG),r=$('#bkr'),why=!l?1:days>=30?2:(chg>=10&&days>=7)?3:0;
    r.hidden=!(total()&&why&&Date.now()>=lsn(SNZ))||drvSynced();drvUI();
    r.innerHTML=`<span>⚠ <b>${why===1?'Tes données ne sont encore sauvegardées nulle part en dehors de ce navigateur.':why===2?'Dernier export il y a '+days+' jours.':chg+' modifications depuis ton dernier export (il y a '+days+' jours).'}</b> Si ce navigateur est vidé ou si tu changes d’appareil, tu perds tout.</span><span class="rb"><button class="btn pri" data-act="bkopen">Exporter maintenant</button><button class="btn" data-act="bksnz">Plus tard</button></span>`}
-  $('#sb').textContent='Sauvegardes'+(SV.length?' ('+SV.length+')':'');const ss=$('#svs');ss.hidden=!SV.length;$('#svw').hidden=!SV.length||view==='mq';{const w=$('#mqw');w.hidden=view!=='mq';if(view==='mq')$('#mqs').innerHTML=`<option value="0">Tous les jeux</option>${DXG.map(([id,lab])=>{const l=DXL[id],h=dxHave(id,l);return `<option value="${id}"${MQG===id?' selected':''}>${esc(lab)} · ${h}/${l.length}</option>`}).join('')}`}if(SV.length){if(svf&&svf!=='-'&&!SV.some(s=>s.id===svf))svf='';ss.innerHTML=`<option value="">Toutes</option>${SV.map(s=>`<option value="${s.id}"${svf===s.id?' selected':''}>${esc(s.name)}</option>`).join('')}<option value="-"${svf==='-'?' selected':''}>Aucune</option>`}else svf='';
+  $('#sb').textContent='Sauvegardes'+(SV.length?' ('+SV.length+')':'');const ss=$('#svs');ss.hidden=!SV.length;$('#svw').hidden=!SV.length||view==='mq';{const w=$('#mqw');w.hidden=view!=='mq';if(view==='mq')$('#mqs').innerHTML=`<option value="0">Tous les jeux</option>${DXG.map(([id,lab])=>{const l=DXL[id],h=dxHave(id,l);return `<option value="${id}"${MQG===id?' selected':''}>${esc(lab)} · ${h}/${l.length}</option>`}).join('')}`}if(SV.length){if(svf&&svf!=='-'&&!SV.some(s=>s.id===svf))svf='';ss.innerHTML=`<option value="">Toutes</option>${SV.map(s=>`<option value="${s.id}"${svf===s.id?' selected':''}>${esc(s.name)} (${svCount(s.id)})</option>`).join('')}<option value="-"${svf==='-'?' selected':''}>Aucune (${Object.values(S).flat().filter(e=>!e.sv).length})</option>`}else svf='';
   const n=Object.keys(IX).filter(k=>IX[k].length).length;
   $('#modes').innerHTML=MODES.map(m=>`<button class="chip" data-m="${m[0]}" aria-pressed="${mode===m[0]}">${m[1]}</button>`).join(' ');$('#mh').textContent=MODES.find(m=>m[0]===mode)[2];
   $('#c1').textContent=n;{const t=total();$('#c2').innerHTML=`Shiny totaux <span class="nw"><small>(doublons compris)</small> : <b>${fnum(t)}</b></span>`}$('#psh').textContent=PS?PS+' · ':'';$('#pb').style.width=(n/649*100)+'%';
   {const nf=Object.values(FIL).filter(Boolean).length;$('#fr2').hidden=view==='mq';$('#fb').innerHTML='Filtres'+(nf?`<span class="fbadge">${nf}</span>`:'');$('#fb').setAttribute('aria-pressed',fpOpen);$('#fx').hidden=!(nf||SORT!=='num'||q);$('#so').value=SORT;
    const fp=$('#fp');fp.hidden=(!fpOpen&&!matchMedia('(min-width:1000px)').matches)||view==='mq';if(!fp.hidden)fp.innerHTML=fpHTML();
    document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));document.body.classList.toggle('onhu',view==='hu');$('#q').placeholder=view==='mq'?'Nom ou numéro':'Nom, numéro, surnom, lieu, jeu'}
-  $('#gens').innerHTML=`<option value="0">Toutes</option>${GEN.map((g,i)=>`<option value="${i+1}"${gen===i+1?' selected':''} title="n°${g[0]} à ${g[1]}">${g[2]} · ${g[0]}–${g[1]}</option>`).join('')}`;
+  {const own=id=>(IX[id]||[]).length>0,cg=(a,b)=>{let n=0;for(let i=a;i<=b;i++)if(own(i)&&tyOk(i))n++;return n};
+   $('#gens').innerHTML=`<option value="0" title="${cg(1,649)} espèces déjà en shiny sur ${FIL.ty?PT.filter(t=>t.includes(+FIL.ty)).length:649}">Toutes</option>${GEN.map((g,i)=>{let t=0;for(let k=g[0];k<=g[1];k++)if(tyOk(k))t++;return `<option value="${i+1}"${gen===i+1?' selected':''} title="n°${g[0]} à ${g[1]} · espèces déjà en shiny / total">${g[2]} · ${cg(g[0],g[1])}/${t}</option>`}).join('')}`;
+   const G=GEN[gen-1]||[1,649],ty=TY.map((n,i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0],'fr'));
+   $('#tys').innerHTML=`<option value="">Tous</option>${ty.map(([n,i])=>{let h=0,t=0;for(let k=G[0];k<=G[1];k++)if(PT[k-1].includes(i)){t++;if(own(k))h++}return t?`<option value="${i}"${FIL.ty===String(i)?' selected':''} title="espèces déjà en shiny / total">${n} · ${h}/${t}</option>`:''}).join('')}`;
+   $('#tys').closest('label').title='Type du Pokémon (types de la 5e génération). Le nombre = espèces déjà en shiny / total'}
 }
 /* ===== Filtres, tri, recherche ===== */
-let FIL={game:'',ball:'',hm:'',nat:'',sex:'',st:'',chk:'',miss:''},SORT='num',fpOpen=false,MQG=0,TLD=false;
-const filOn=()=>Object.values(FIL).some(Boolean);
+let FIL={game:'',ball:'',hm:'',nat:'',sex:'',st:'',chk:'',miss:'',ty:''},SORT='num',fpOpen=false,MQG=0,TLD=false;
+const filOn=()=>Object.entries(FIL).some(([k,v])=>v&&k!=='ty'),anyF=()=>Object.values(FIL).some(Boolean),tyOk=id=>!FIL.ty||PT[id-1].includes(+FIL.ty);
 const encOf=e=>{const n=hv(e.enc)?+e.enc:NaN;return n>=1?n:NaN};
-const entHit=(e,qm)=>plain([e.nick,e.place,e.game,e.og].filter(Boolean).join(' ')).includes(qm);
+/* ===== Recherche : plusieurs mots (tous doivent correspondre), numéros « 025 » / « n°25 », fautes de frappe (« Tu voulais dire… »), menu sous la barre ===== */
+const PL=P.map(p=>plain(p[1]));let QT=[];
+function qParse(s){s=String(s||'').replace(/n[°ºo]\s+(?=\d)/gi,'#');return s.split(/[\s,;]+/).filter(Boolean).map(w=>{const m=w.match(/^(?:#|n[°ºo]?\.?)?(0*)(\d{1,4})$/i);if(m)return{w,n:+m[2],r:m[2],z:m[1]+m[2]};const t=plain(w);return t?{w,t}:null}).filter(Boolean)}
+const spTok=(t,id)=>t.n!=null?id===t.n:PL[id-1].includes(t.t);
+const eHay=e=>plain([e.nick,e.place,e.game,e.og].filter(Boolean).join(' '));
+const eTok=(t,h)=>t.n!=null?QT.length>1&&h.includes(t.r):h.includes(t.t);
+function qEnt(e,o,sp){if(!QT.length)return true;let h=null;return QT.every(t=>spTok(t,o)||spTok(t,sp)||eTok(t,h??(h=eHay(e))))}
+const qSp=id=>QT.every(t=>spTok(t,id));
+function dlev(a,b,mx){if(Math.abs(a.length-b.length)>mx)return mx+1;const m=a.length,n=b.length;let p2=null,p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];let lo=i;for(let j=1;j<=n;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);c[j]=v;if(v<lo)lo=v}if(lo>mx)return mx+1;p2=p;p=c}return p[n]}
+/* noms proches d’un mot mal tapé : 1 lettre d’écart jusqu’à 4 lettres, 2 au-delà (aussi sur le début du nom, pour un nom pas fini) */
+function fzList(s){if(s.length<3)return[];const th=s.length<=4?1:2,R=[];PL.forEach((n,i)=>{let d=dlev(s,n,th);if(s.length>=4&&n.length>s.length)d=Math.min(d,dlev(s,n.slice(0,s.length),th)+.5);if(d<=th)R.push([d,i+1])});return R.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[1])}
+function qFix(){if(!QT.length)return '';let ch=0,H=null;const w=QT.map(t=>{if(t.n!=null||PL.some(n=>n.includes(t.t)))return t.w;if((H??(H=[...ORG.keys()].map(eHay).join('|'))).includes(t.t))return t.w;const b=fzList(t.t)[0];if(b){ch=1;return P[b-1][1]}return t.w});return ch?w.join(' '):''}
+const noRes=()=>{const f=qFix();return '<p class="empty">Aucun résultat'+(QT.length?' pour « '+esc(q.trim())+' »':'')+'.'+(f?`<br>Tu voulais dire <button type="button" class="lnkb" data-qfix="${esc(f)}">${esc(f)}</button> ?`:'')+(anyF()||QT.length?'<br><br><button class="btn" data-act="fxall">Effacer les filtres et la recherche</button>':'')+'</p>'};
 function chk(e){const o=ORG.get(e);if(o===undefined)return[];const sp=spOf(e,o),r=[],isp=+e.isp;
   if(isp&&isp!==sp&&(isp===o||desc(o).includes(isp)))r.push('save');
   if(hv(e.lv)&&!NOCALC.includes(e.game)){const dv=DVG.includes(e.game);if(dv||e.nature)for(let i=0;i<6;i++){if(!hv(e['s'+i])||hv(e['iv'+i])||!hv(e['ev'+i])||(sp===292&&i===0))continue;if(!ivs(sp,i,+e.lv,+e['ev'+i]||0,+e['s'+i],e.nature,dv,e.game).length){r.push('iv');break}}}
   return r}
-function passF(e){const F=FIL;
-  if(F.game&&e.game!==F.game)return false;
-  if(F.ball&&e.ball!==F.ball)return false;
-  if(F.hm&&(F.hm==='-'?!!e.hm:e.hm!==F.hm))return false;
-  if(F.nat&&(F.nat==='-'?!!e.nature:e.nature!==F.nat))return false;
-  if(F.sex&&e.sex!==F.sex)return false;
-  if(F.st==='yes'&&!hasStats(e))return false;if(F.st==='no'&&hasStats(e))return false;
-  if(F.miss==='dt'&&e.dt)return false;if(F.miss==='enc'&&!isNaN(encOf(e)))return false;if(F.miss==='any'&&e.dt&&!isNaN(encOf(e)))return false;
-  if(F.chk&&!chk(e).length)return false;
+function passF(e,sk){const F=FIL,f=k=>F[k]&&sk!==k;
+  if(f('game')&&e.game!==F.game)return false;
+  if(f('ball')&&e.ball!==F.ball)return false;
+  if(f('hm')&&(F.hm==='-'?!!e.hm:e.hm!==F.hm))return false;
+  if(f('nat')&&(F.nat==='-'?!!e.nature:e.nature!==F.nat))return false;
+  if(f('sex')&&e.sex!==F.sex)return false;
+  if(f('st')&&(F.st==='yes'?!hasStats(e):hasStats(e)))return false;
+  if(f('miss')&&(F.miss==='dt'?!!e.dt:F.miss==='enc'?!isNaN(encOf(e)):(e.dt&&!isNaN(encOf(e)))))return false;
+  if(f('ty')){const o=ORG.get(e);if(o!==undefined&&!tyOk(spOf(e,o)))return false}
+  if(f('chk')&&!chk(e).length)return false;
   return true}
 function fpHTML(){
-  const A=[...ORG.keys()],cnt=f=>{const m=new Map();A.forEach(e=>{const v=f(e);if(v)m.set(v,(m.get(v)||0)+1)});return m};
-  const sel=(k,lab,m,order,extra)=>{const keys=order||[...m.keys()].sort((a,b)=>String(a).localeCompare(b,'fr'));return `<label>${lab}<select data-f="${k}"><option value="">Tous</option>${extra||''}${keys.filter(x=>m.has(x)).map(x=>`<option value="${esc(x)}"${FIL[k]===x?' selected':''}>${esc(x)} (${m.get(x)})</option>`).join('')}</select></label>`};
-  const o=(k,arr)=>arr.map(([v,t])=>`<option value="${v}"${FIL[k]===v?' selected':''}>${t}</option>`).join('');
-  return sel('game','Jeu',cnt(e=>e.game),GAMES)+sel('ball','Poké Ball',cnt(e=>e.ball))+
-  sel('hm','Méthode de shasse',cnt(e=>e.hm),null,'<option value="-"'+(FIL.hm==='-'?' selected':'')+'>Non renseignée</option>')+
-  sel('nat','Nature',cnt(e=>e.nature),null,'<option value="-"'+(FIL.nat==='-'?' selected':'')+'>Sans nature</option>')+
-  sel('sex','Sexe',cnt(e=>e.sex),['Mâle','Femelle','Sans sexe'])+
-  `<label>Stats saisies<select data-f="st"><option value="">Toutes</option>${o('st',[['yes','Avec stats saisies'],['no','Sans stats saisies']])}</select></label>`+
-  `<label>Infos manquantes<select data-f="miss"><option value="">Toutes</option>${o('miss',[['dt','Sans date'],['enc','Sans nombre de rencontres'],['any','Date ou rencontres manquantes']])}</select></label>`+
-  `<label>À vérifier<select data-f="chk"><option value="">Toutes</option>${o('chk',[['1','Seulement à vérifier']])}</select><span style="font-size:11px">Différence avec la sauvegarde importée, ou stats incompatibles avec les IV.</span></label>`}
+  const g=GEN[gen-1];QT=qParse(q);const A=[...ORG.keys()].filter(e=>{const o=ORG.get(e);return(!g||(o>=g[0]&&o<=g[1]))&&qEnt(e,o,spOf(e,o))}),cnt=(k,f)=>{const m=new Map();A.forEach(e=>{if(!passF(e,k))return;const v=f(e);if(v)m.set(v,(m.get(v)||0)+1)});return m},nb=(k,f)=>A.filter(e=>passF(e,k)&&(!f||f(e))).length;
+  const sel=(k,lab,m,order,extra)=>{const keys=order||[...m.keys()].sort((a,b)=>String(a).localeCompare(b,'fr'));return `<label>${lab}<select data-f="${k}"><option value="">Tous (${nb(k)})</option>${extra||''}${keys.filter(x=>m.has(x)||FIL[k]===x).map(x=>`<option value="${esc(x)}"${FIL[k]===x?' selected':''}>${esc(x)} (${m.get(x)||0})</option>`).join('')}</select></label>`};
+  const o=(k,arr)=>arr.map(([v,t,f])=>`<option value="${v}"${FIL[k]===v?' selected':''}>${t} (${nb(k,f)})</option>`).join('');
+  return sel('game','Jeu',cnt('game',e=>e.game),GAMES)+sel('ball','Poké Ball',cnt('ball',e=>e.ball))+
+  sel('hm','Méthode de shasse',cnt('hm',e=>e.hm),null,'<option value="-"'+(FIL.hm==='-'?' selected':'')+'>Non renseignée ('+nb('hm',e=>!e.hm)+')</option>')+
+  sel('nat','Nature',cnt('nat',e=>e.nature),null,'<option value="-"'+(FIL.nat==='-'?' selected':'')+'>Sans nature ('+nb('nat',e=>!e.nature)+')</option>')+
+  sel('sex','Sexe',cnt('sex',e=>e.sex),['Mâle','Femelle','Sans sexe'])+
+  `<label>Stats saisies<select data-f="st"><option value="">Toutes (${nb('st')})</option>${o('st',[['yes','Avec stats saisies',hasStats],['no','Sans stats saisies',e=>!hasStats(e)]])}</select></label>`+
+  `<label>Infos manquantes<select data-f="miss"><option value="">Toutes (${nb('miss')})</option>${o('miss',[['dt','Sans date',e=>!e.dt],['enc','Sans nombre de rencontres',e=>isNaN(encOf(e))],['any','Date ou rencontres manquantes',e=>!e.dt||isNaN(encOf(e))]])}</select></label>`+
+  `<label>À vérifier<select data-f="chk"><option value="">Toutes (${nb('chk')})</option>${o('chk',[['1','Seulement à vérifier',e=>chk(e).length]])}</select><span style="font-size:11px">Différence avec la sauvegarde importée, ou stats incompatibles avec les IV.</span></label>`}
 const DXL={"2":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151],"3":[152,153,154,155,156,157,158,159,160,16,17,18,21,22,163,164,19,20,161,162,172,25,26,10,11,12,13,14,15,165,166,167,168,74,75,76,41,42,169,173,35,36,174,39,40,175,176,27,28,23,24,206,179,180,181,194,195,92,93,94,201,95,208,69,70,71,187,188,189,46,47,60,61,62,186,129,130,118,119,79,80,199,43,44,45,182,96,97,63,64,65,132,204,205,29,30,31,32,33,34,193,191,192,102,103,185,202,48,49,123,212,127,214,109,110,88,89,81,82,100,101,190,209,210,37,38,58,59,234,183,184,50,51,56,57,52,53,54,55,66,67,68,236,106,107,237,203,128,241,240,126,238,124,239,125,122,235,83,177,178,211,72,73,98,99,213,120,121,90,91,222,223,224,170,171,86,87,108,114,133,134,135,136,196,197,116,117,230,207,225,220,221,216,217,231,232,226,227,84,85,77,78,104,105,115,111,112,198,228,229,218,219,215,200,137,233,113,242,131,138,139,140,141,142,143,1,2,3,4,5,6,7,8,9,144,145,146,243,244,245,147,148,149,246,247,248,249,250,150,151,251],"7":[152,153,154,155,156,157,158,159,160,16,17,18,21,22,163,164,19,20,161,162,172,25,26,10,11,12,13,14,15,165,166,167,168,74,75,76,41,42,169,173,35,36,174,39,40,175,176,27,28,23,24,206,179,180,181,194,195,92,93,94,201,95,208,69,70,71,187,188,189,46,47,60,61,62,186,129,130,118,119,79,80,199,43,44,45,182,96,97,63,64,65,132,204,205,29,30,31,32,33,34,193,469,191,192,102,103,185,202,48,49,123,212,127,214,109,110,88,89,81,82,100,101,190,424,209,210,37,38,58,59,234,183,184,50,51,56,57,52,53,54,55,66,67,68,236,106,107,237,203,128,241,240,126,238,124,239,125,122,235,83,177,178,211,72,73,98,99,213,120,121,90,91,222,223,224,170,171,86,87,108,463,114,465,133,134,135,136,196,197,116,117,230,207,225,220,221,473,216,217,231,232,226,227,84,85,77,78,104,105,115,111,112,198,228,229,218,219,215,200,137,233,113,242,131,138,139,140,141,142,143,1,2,3,4,5,6,7,8,9,144,145,146,243,244,245,147,148,149,246,247,248,249,250,150,151,251],"9":[494,495,496,497,498,499,500,501,502,503,504,505,509,510,519,520,521,540,541,542,191,192,506,507,508,179,180,181,54,55,298,183,184,447,448,206,531,511,512,513,514,515,516,543,544,545,109,110,81,82,462,58,59,240,126,467,239,125,466,19,20,41,42,169,88,89,527,528,524,525,526,95,208,532,533,534,529,530,300,301,427,428,546,547,548,549,517,518,173,35,36,133,134,135,136,196,197,470,471,551,552,553,554,555,550,568,569,572,573,627,628,629,630,27,28,557,558,559,560,556,561,328,329,330,562,563,564,565,566,567,599,600,601,406,315,407,574,575,576,577,578,579,415,416,587,214,127,522,523,418,419,570,571,580,581,588,589,616,617,585,586,590,591,351,299,476,304,305,306,343,344,636,637,595,596,597,598,602,603,604,592,593,594,610,611,612,335,336,605,606,607,608,609,631,632,613,614,615,641,642,645,451,452,227,322,323,325,326,425,426,353,354,278,279,337,338,359,114,465,619,620,207,472,624,625,638,639,640,535,536,537,618,213,458,226,223,224,222,120,121,320,321,131,363,364,365,333,334,37,38,436,437,215,461,225,582,583,584,220,221,473,132,374,375,376,86,87,538,539,626,621,622,623,633,634,635,287,288,289,341,342,174,39,40,108,463,193,469,357,455,453,454,246,247,248,643,644,646,647,648,649],"4":[252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,63,64,65,290,291,292,293,294,295,296,297,118,119,129,130,298,183,184,74,75,76,299,300,301,41,42,169,72,73,302,303,304,305,306,66,67,68,307,308,309,310,311,312,81,82,100,101,313,314,43,44,45,182,84,85,315,316,317,318,319,320,321,322,323,218,219,324,88,89,109,110,325,326,27,28,327,227,328,329,330,331,332,333,334,335,336,337,338,339,340,341,342,343,344,345,346,347,348,174,39,40,349,350,351,120,121,352,353,354,355,356,357,358,359,37,38,172,25,26,54,55,360,202,177,178,203,231,232,127,214,111,112,361,362,363,364,365,366,367,368,369,222,170,171,370,116,117,230,371,372,373,374,375,376,377,378,379,380,381,382,383,384,385,386],"5":[387,388,389,390,391,392,393,394,395,396,397,398,399,400,401,402,403,404,405,63,64,65,129,130,406,315,407,41,42,169,74,75,76,95,208,408,409,410,411,66,67,68,54,55,412,413,414,265,266,267,268,269,415,416,417,418,419,420,421,422,423,214,190,424,425,426,427,428,92,93,94,200,429,198,430,431,432,118,119,339,340,433,358,434,435,307,308,436,437,77,78,438,185,439,122,440,113,242,173,35,36,441,172,25,26,163,164,442,443,444,445,446,143,201,447,448,194,195,278,279,203,449,450,298,183,184,451,452,453,454,455,223,224,456,457,72,73,349,350,458,226,459,460,215,461,480,481,482,483,484,490],"6":[387,388,389,390,391,392,393,394,395,396,397,398,399,400,401,402,403,404,405,63,64,65,129,130,406,315,407,41,42,169,74,75,76,95,208,408,409,410,411,66,67,68,54,55,412,413,414,265,266,267,268,269,415,416,417,418,419,420,421,422,423,214,190,424,425,426,427,428,92,93,94,200,429,198,430,431,432,118,119,339,340,433,358,434,435,307,308,436,437,77,78,438,185,439,122,440,113,242,173,35,36,441,172,25,26,163,164,442,443,444,445,446,143,201,447,448,194,195,278,279,203,449,450,298,183,184,451,452,453,454,455,223,224,456,457,72,73,349,350,458,226,459,460,215,461,480,481,482,483,484,490,479,207,472,299,476,280,281,282,475,108,463,133,134,135,136,196,197,470,471,333,334,175,176,468,228,229,81,82,462,114,465,193,469,357,111,112,464,355,356,477,137,233,474,123,212,239,125,466,240,126,467,220,221,473,361,362,478,359,487],"8":[494,495,496,497,498,499,500,501,502,503,504,505,506,507,508,509,510,511,512,513,514,515,516,517,518,519,520,521,522,523,524,525,526,527,528,529,530,531,532,533,534,535,536,537,538,539,540,541,542,543,544,545,546,547,548,549,550,551,552,553,554,555,556,557,558,559,560,561,562,563,564,565,566,567,568,569,570,571,572,573,574,575,576,577,578,579,580,581,582,583,584,585,586,587,588,589,590,591,592,593,594,595,596,597,598,599,600,601,602,603,604,605,606,607,608,609,610,611,612,613,614,615,616,617,618,619,620,621,622,623,624,625,626,627,628,629,630,631,632,633,634,635,636,637,638,639,640,641,642,643,644,645,646,647,648,649]};
 const DXS={};for(const k in DXL)DXS[k]=new Set(DXL[k]);
 const DXN={2:['de Kanto',386],3:['de Johto',251],4:['de Hoenn',386],5:['de Sinnoh',493],6:['de Sinnoh',493],7:['de Johto',493],8:['d’Unys',649],9:['d’Unys',649]};let MQN=0;const DXJ={2:['Rouge Feu','Vert Feuille'],3:['Or','Argent','Cristal'],4:['Rubis','Saphir','Émeraude'],5:['Diamant','Perle'],6:['Platine'],7:['HeartGold','SoulSilver'],8:['Noir','Blanc'],9:['Noir 2','Blanc 2']};const hasIn=(id,g)=>(IX[id]||[]).some(e=>DXJ[g].includes(e.game)),dxHave=(g,l)=>l.filter(i=>hasIn(i,g)).length;
 const DXG=[[3,'Or / Argent / Cristal','OAC'],[4,'Rubis / Saphir / Émeraude','RSE'],[2,'Rouge Feu / Vert Feuille','RFVF'],[5,'Diamant / Perle','DP'],[6,'Platine','Pt'],[7,'HeartGold / SoulSilver','HGSS'],[8,'Noir / Blanc','NB'],[9,'Noir 2 / Blanc 2','N2B2']];
 const fnum=n=>Math.round(n).toLocaleString('fr-FR'),med=a=>{const t=[...a].sort((x,y)=>x-y),m=t.length>>1;return t.length%2?t[m]:(t[m-1]+t[m])/2};
 const sxs=e=>e.sex==='Mâle'?'<span class="sx m" title="Mâle">♂</span>':e.sex==='Femelle'?'<span class="sx f" title="Femelle">♀</span>':'';
-function visEnts(f){const out=[],g=f?GEN[f.gen-1]:GEN[gen-1],qm=f?'':plain(q);ORG.forEach((o,e)=>{if(g&&!(o>=g[0]&&o<=g[1]))return;if(f){if(f.game&&e.game!==f.game)return}else if(!passF(e))return;const sp=spOf(e,o);if(qm&&!(plain(P[o-1][1]).includes(qm)||plain(P[sp-1][1]).includes(qm)||String(sp)===q.trim().replace('#','')||entHit(e,qm)))return;out.push({e,o,sp})});return out}
+function visEnts(f){const out=[],g=f?GEN[f.gen-1]:GEN[gen-1];if(!f)QT=qParse(q);const qa=!f&&QT.length;ORG.forEach((o,e)=>{if(g&&!(o>=g[0]&&o<=g[1]))return;if(f){if(f.game&&e.game!==f.game)return}else if(!passF(e))return;const sp=spOf(e,o);if(qa&&!qEnt(e,o,sp))return;out.push({e,o,sp})});return out}
+/* Étiquettes des filtres actifs (au-dessus de la grille), chacune avec × */
+function fchUI(){const el=$('#fch');if(!el)return;if(view==='hu'||document.body.classList.contains('onstats')){el.innerHTML='';return}
+  const c=[],L=(k,t)=>c.push(`<button type="button" class="fchip" data-fx="${k}" title="Retirer ce filtre">${t}<span aria-hidden="true">×</span></button>`),mq=view==='mq';
+  if(q.trim())L('q','Recherche : « '+esc(q.trim())+' »');
+  if(gen)L('gen',esc(GEN[gen-1][2]));
+  if(FIL.ty)L('ty','Type : '+esc(TY[+FIL.ty]));
+  if(!mq){if(svf)L('svf','Partie : '+esc(svf==='-'?'aucune':svName(svf)));const F=FIL;
+    if(F.game)L('game','Jeu : '+esc(F.game));if(F.ball)L('ball','Poké Ball : '+esc(F.ball));if(F.hm)L('hm',F.hm==='-'?'Méthode non renseignée':'Méthode : '+esc(F.hm));
+    if(F.nat)L('nat',F.nat==='-'?'Sans nature':'Nature : '+esc(F.nat));if(F.sex)L('sex',esc(F.sex));if(F.st)L('st',F.st==='yes'?'Avec stats saisies':'Sans stats saisies');
+    if(F.miss)L('miss',{dt:'Sans date',enc:'Sans nombre de rencontres',any:'Date ou rencontres manquantes'}[F.miss]);if(F.chk)L('chk','À vérifier')}
+  if(c.length>1)c.push('<button type="button" class="fchip fcx" data-fx="all">Tout effacer</button>');el.innerHTML=c.join('')}
+/* Compteur sous la barre de recherche */
+function qnUI(n){const el=$('#qn');if(!el)return;const on=n>=0&&!!q.trim();el.hidden=!on;if(on)el.textContent=n?`${fnum(n)} résultat${n>1?'s':''}`:'Aucun résultat'}
+/* Menu de propositions sous la barre : sprite, numéro, ★ si déjà en shiny ; Entrée ou clic = ouvre la fiche */
+function qaList(){if(!QT.length)return{L:[],fz:0};const one=QT.length===1?QT[0]:null,L=[];
+  if(one&&one.n!=null){const z=one.z[0]==='0'&&one.z.length<=3;for(let i=1;i<=649;i++)if(z?String(i).padStart(3,'0').startsWith(one.z):String(i).startsWith(one.r))L.push(i);return{L:L.slice(0,8),fz:0}}
+  const t0=QT.find(t=>t.t),A=[],B=[];
+  P.forEach(p=>{const id=p[0];if(!(qSp(id)||(IX[id]||[]).some(e=>{const o=ORG.get(e);return qEnt(e,o,spOf(e,o))})))return;(t0&&PL[id-1].startsWith(t0.t)?A:B).push(id)});
+  const R=A.concat(B);if(R.length)return{L:R.slice(0,8),fz:0};
+  const bad=QT.find(t=>t.t&&!PL.some(n=>n.includes(t.t)));return{L:bad?fzList(bad.t).slice(0,5):[],fz:1}}
+function qaShow(){const box=$('#qa'),inp=$('#q');if(!box)return;QT=qParse(inp.value);const{L,fz}=qaList();
+  if(!L.length||document.activeElement!==inp){box.hidden=true;inp.setAttribute('aria-expanded','false');return}
+  box.innerHTML=(fz?'<div class="qah">Tu voulais dire…</div>':'')+L.map((id,i)=>{const E=IX[id]||[],e=E.length?pin(E):null;return `<div class="hpo${i===0?' on':''}" role="option" id="qao${i}" data-qid="${id}"><span class="hps">${spr(id,e?sgame(e):'',36,e?fmOf(e,id):undefined,e&&e.sex)}</span><b>${esc(P[id-1][1])}</b>${E.length?`<span class="qst" title="Déjà en shiny${E.length>1?' ('+E.length+' exemplaires)':''}">★${E.length>1?' ×'+E.length:''}</span>`:''}<small>#${String(id).padStart(3,'0')}</small></div>`}).join('');
+  box.hidden=false;inp.setAttribute('aria-expanded','true');inp.setAttribute('aria-activedescendant','qao0')}
+function qaPick(id){const box=$('#qa');if(box)box.hidden=true;$('#q').setAttribute('aria-expanded','false');openDex(id)}
 function render(){
   build();head();if(document.body.classList.contains('onstats'))renderStats();
   const el=$('#g');
-  const g=GEN[gen-1],qm=plain(q),qn=q.trim().replace('#','');
+  const g=GEN[gen-1];QT=qParse(q);const qm=QT.length;
   const items=[];
-  P.forEach(p=>{if(g&&!(p[0]>=g[0]&&p[0]<=g[1]))return;
-    const id=p[0],all=IX[id]||[],sm=!qm||plain(p[1]).includes(qm)||String(id)===qn,L=all.filter(e=>passF(e)&&(sm||entHit(e,qm)));
+  P.forEach(p=>{if(g&&!(p[0]>=g[0]&&p[0]<=g[1]))return;if(!tyOk(p[0]))return;
+    const id=p[0],all=IX[id]||[],sm=!qm||qSp(id),L=all.filter(e=>passF(e)&&(sm||qEnt(e,ORG.get(e),spOf(e,ORG.get(e)))));
     if(view==='mq'){if(sm&&(MQG?!hasIn(id,MQG):!all.length))items.push({p,L:[]});return}
     if(view==='vit'?L.length:(!(filOn()||(qm&&!sm))||L.length))items.push({p,L})});
   const sk=e=>SORT[0]==='d'?(e.dt||null):(encOf(e)||null),asc=SORT==='dold'||SORT==='enc+',cmp=(a,b)=>a===null?(b===null?0:1):b===null?-1:(a<b?-1:a>b?1:0)*(asc?1:-1);
   if(SORT!=='num'&&view==='dex'){items.forEach(it=>{const ks=it.L.map(sk).filter(k=>k!==null).sort((a,b)=>a<b?-1:a>b?1:0);it.k=ks.length?(asc?ks[0]:ks[ks.length-1]):null});items.sort((a,b)=>cmp(a.k,b.k))}
   const card=(p,e,c,one,av)=>`<div class="card ${e?'on':'off'}" tabindex="0" role="button" data-id="${p[0]}" aria-label="${esc(p[1])}">${!one&&c>1?`<span class="x">×${c}</span>`:''}${e?bimg(e.ball).replace('class="bi"','class="bb"'):''}${spr(p[0],sgame(e),96,fmOf(e,p[0]),e&&e.sex)}<div class="n">#${String(p[0]).padStart(3,'0')}${one?' · '+esc(e.game):''}</div><div class="nm"${e&&e.nick?` title="${esc(p[1])}"`:''}>${esc(e&&e.nick?e.nick:p[1])}${e&&e.sex==='Mâle'?'<span class="sx m" title="Mâle">♂</span>':e&&e.sex==='Femelle'?'<span class="sx f" title="Femelle">♀</span>':''}${fmOf(e,p[0])||(FM[p[0]]&&e)?` <span class="fb">${esc(fmLab(p[0],fmOf(e,p[0])))}</span>`:''}</div>${av||''}</div>`;
   const rs=$('#rsum');
-  if(view==='hu'){huView(el);rs.textContent=HU.length?HU.length+' shasse'+(HU.length>1?'s':'')+' en cours':'';return}
+  fchUI();
+  if(view==='hu'){huView(el);rs.textContent=HU.length?HU.length+' shasse'+(HU.length>1?'s':'')+' en cours':'';qnUI(-1);return}
   if(view==='mq'){
     const owned=Object.keys(IX).filter(k=>IX[k].length).length;
     el.className='';
@@ -1169,16 +1223,16 @@ function render(){
       head=`<p class="mqh"><b>${left}</b> espèce${left>1?'s':''} à shasser dans ${esc(gl)}${list.length!==left?` · <b>${list.length}</b> affichée${list.length>1?'s':''}`:''}.</p>
       <div class="mqt"><button class="chip" data-mqn="0" aria-pressed="${!MQN}">Pokédex régional ${rn} · ${hr}/${DXL[MQG].length}</button><button class="chip" data-mqn="1" aria-pressed="${!!MQN}">Pokédex national · ${hn}/${nx}</button></div>
       <p class="hint">${MQN?`Tout le Pokédex national jusqu’au n°${nx}, y compris les Pokémon qu’on ne trouve pas dans ${esc(gl)} (échanges, événements…).`:`Les Pokémon qu’on peut trouver dans ${esc(gl)} pendant l’histoire, dans l’ordre du Pokédex ${rn.replace(/^d(e |’)/,'')}.`} Un Pokémon compte comme déjà shassé s’il a été capturé dans un de ces jeux.</p>`;
-      body=list.length?grid(list):'<p class="empty">Plus rien à shasser ici : bravo !</p>'}
-    else{const left=649-owned;head=`<p class="mqh"><b>${left}</b> espèce${left>1?'s':''} à shasser sur 649${items.length!==left?` · <b>${items.length}</b> affichée${items.length>1?'s':''}`:''}.</p><p class="hint">Choisis un jeu dans le menu « Filtrer » pour voir ce qu’il te reste à shasser dedans, avec son Pokédex régional ou national.</p>`;body=items.length?grid(items):'<p class="empty">Plus rien à shasser ici : bravo !</p>'}
+      body=list.length?grid(list):qm||FIL.ty?noRes():'<p class="empty">Plus rien à shasser ici : bravo !</p>';qnUI(list.length)}
+    else{const left=649-owned;head=`<p class="mqh"><b>${left}</b> espèce${left>1?'s':''} à shasser sur 649${items.length!==left?` · <b>${items.length}</b> affichée${items.length>1?'s':''}`:''}.</p><p class="hint">Choisis un jeu dans le menu « Filtrer » pour voir ce qu’il te reste à shasser dedans, avec son Pokédex régional ou national.</p>`;body=items.length?grid(items):qm||FIL.ty?noRes():'<p class="empty">Plus rien à shasser ici : bravo !</p>';qnUI(items.length)}
     el.innerHTML=head+body;
     rs.textContent='';return}
   const out=[];
   if(view==='vit'){let es=[];items.forEach(it=>[...it.L].sort((x,y)=>(x.dt||'')<(y.dt||'')?-1:1).forEach(e=>es.push({p:it.p,e})));
-    if(SORT!=='num')es.sort((a,b)=>cmp(sk(a.e),sk(b.e)));es.forEach(x=>out.push(card(x.p,x.e,1,1)));rs.textContent=out.length+' capture'+(out.length>1?'s':'')}
-  else{items.forEach(it=>out.push(card(it.p,pin(it.L),it.L.length)));rs.textContent=(filOn()||qm)?items.length+' résultat'+(items.length>1?'s':''):''}
+    if(SORT!=='num')es.sort((a,b)=>cmp(sk(a.e),sk(b.e)));es.forEach(x=>out.push(card(x.p,x.e,1,1)));rs.textContent=out.length+' capture'+(out.length>1?'s':'');qnUI(out.length)}
+  else{items.forEach(it=>out.push(card(it.p,pin(it.L),it.L.length)));rs.textContent=(anyF()||qm)?items.length+' résultat'+(items.length>1?'s':''):'';qnUI(items.length)}
   const el2=el;
-  if(!out.length){el2.className='';el2.innerHTML=view==='vit'&&!filOn()&&!qm?'<p class="empty">Ta vitrine est vide. Ouvre le Pokédex et clique sur un Pokémon pour ajouter ta première capture.</p>':'<p class="empty">Aucun résultat.'+(filOn()||qm?'<br><br><button class="btn" data-act="fxall">Effacer les filtres et la recherche</button>':'')+'</p>';return}
+  if(!out.length){el2.className='';el2.innerHTML=view==='vit'&&!anyF()&&!qm?'<p class="empty">Ta vitrine est vide. Ouvre le Pokédex et clique sur un Pokémon pour ajouter ta première capture.</p>':noRes();return}
   el2.className=view==='vit'?'vit':'grid';el2.innerHTML=out.join('');
 }
 /* ===== Statistiques ===== */
@@ -1613,13 +1667,40 @@ function openHunt(h={}){
   $('#dlg').classList.add('under');if(!d.open)d.showModal();if(!h.sp)setTimeout(()=>d.querySelector('[name=sp]').focus(),50)}
 /* Propositions de noms quand on tape le Pokémon d'une shasse (menu sous le champ) */
 function hpMatch(v){const q=plain(v);if(!q)return[];const n=/^#?\d+$/.test(String(v).trim())?String(+String(v).trim().replace('#','')):'';
-  const A=[],B=[];P.forEach(p=>{const k=plain(p[1]);if(n){if(String(p[0]).startsWith(n))A.push(p)}else if(k.startsWith(q))A.push(p);else if(k.includes(q))B.push(p)});return A.concat(B).slice(0,8)}
+  const A=[],B=[];P.forEach(p=>{const k=plain(p[1]);if(n){if(String(p[0]).startsWith(n))A.push(p)}else if(k.startsWith(q))A.push(p);else if(k.includes(q))B.push(p)});
+  const R=hpReg(),st=a=>R?a.filter(p=>R.has(p[0])).concat(a.filter(p=>!R.has(p[0]))):a;return st(A.concat(B)).slice(0,8)}
+/* jeux cochés dans la fenêtre de shasse → espèces de leur Pokédex régional (proposées en premier) */
+function hpReg(){const f=$('#hf');if(!f)return null;const gs=[...f.querySelectorAll('[name=games]:checked')].map(x=>x.value);if(!gs.length)return null;const R=new Set();
+  gs.forEach(g=>{if(['Rouge','Bleu','Jaune'].includes(g))for(let i=1;i<=151;i++)R.add(i);for(const k in DXJ)if(DXJ[k].includes(g))DXL[k].forEach(i=>R.add(i))});return R.size?R:null}
 function hpShow(inp){const box=$('#hpa');if(!box)return;const L=hpMatch(inp.value),one=L.length===1&&plain(L[0][1])===plain(inp.value);
   if(!L.length||one){box.hidden=true;inp.setAttribute('aria-expanded','false');return}
-  box.innerHTML=L.map((p,i)=>`<div class="hpo${i===0?' on':''}" role="option" id="hpo${i}" data-sp="${p[0]}"><span class="hps">${spr(p[0],'',36)}</span><b>${esc(p[1])}</b><small>#${String(p[0]).padStart(3,'0')}</small></div>`).join('');
+  const R=hpReg(),f=$('#hf'),cid=f&&f.dataset.id;
+  box.innerHTML=L.map((p,i)=>{const id=p[0],n=(IX[id]||[]).length,hu=HU.some(h=>h.sp===id&&h.id!==cid);return `<div class="hpo${i===0?' on':''}" role="option" id="hpo${i}" data-sp="${id}"><span class="hps">${spr(id,'',36)}</span><b>${esc(p[1])}</b>${R&&!R.has(id)?'<em class="hpx" title="Pas dans le Pokédex régional des jeux cochés">hors Pokédex régional</em>':''}${hu?'<span class="hpb" title="Une shasse de ce Pokémon est déjà en cours">shasse en cours</span>':''}${n?`<span class="qst" title="Déjà en shiny${n>1?' ('+n+' exemplaires)':''}">★${n>1?' ×'+n:''}</span>`:''}<small>#${String(id).padStart(3,'0')}</small></div>`}).join('');
   box.hidden=false;inp.setAttribute('aria-expanded','true');inp.setAttribute('aria-activedescendant','hpo0')}
 function hpPick(inp,sp){inp.value=P[sp-1][1];const box=$('#hpa');if(box)box.hidden=true;inp.setAttribute('aria-expanded','false');inp.dispatchEvent(new Event('input',{bubbles:true}))}
 const isHp=t=>t&&t.name==='sp'&&t.form&&t.form.id==='hf';
+/* Talent et attaques : menu maison (sans accents, attaques avec leur type en couleur) à la place de la liste du navigateur */
+const isAc=t=>!!(t&&t.dataset&&t.dataset.acl);
+function acHide(){const m=$('#acm');if(m)m.hidden=true}
+function acShow(inp,all){const dl=$('#'+inp.dataset.acl);if(!dl)return;const v=all?'':plain(inp.value),O=[...dl.options].map(o=>({v:o.value,l:o.textContent}));let L;
+  if(!v)L=O.slice().sort((a,b)=>a.v.localeCompare(b.v,'fr'));else{const A=[],B=[];O.forEach(o=>{const k=plain(o.v);if(k===v)A.unshift(o);else if(k.startsWith(v))A.push(o);else if(k.includes(v))B.push(o)});L=A.concat(B)}
+  const host=inp.closest('dialog')||document.body;let m=$('#acm');if(!m||m.parentNode!==host){if(m)m.remove();m=document.createElement('div');m.id='acm';m.className='hpa acm';m.setAttribute('role','listbox');host.appendChild(m)}
+  if(!L.length){m.hidden=true;return}const mv=inp.dataset.acl==='mvl',cur=plain(inp.value);
+  m.innerHTML=L.slice(0,120).map((o,i)=>{let ex='';if(mv){const[ty,...r]=o.l.split(' · '),ti=TY.indexOf(ty);ex=(ti>=0?tyb(ti):'')+`<small>${esc(r.join(' · '))}</small>`}return `<div class="hpo${(v?i===0:plain(o.v)===cur&&cur)?' on':''}" role="option" data-acv="${esc(o.v)}"><b>${esc(o.v)}</b>${ex}</div>`}).join('');
+  m._inp=inp;m.hidden=false;const r=inp.getBoundingClientRect(),w=Math.min(innerWidth-16,Math.max(r.width,mv?340:240));m.style.cssText=`position:fixed;right:auto;margin:0;left:${Math.max(8,Math.min(r.left,innerWidth-w-8))}px;top:${r.bottom+4}px;width:${w}px`;
+  const mh=m.getBoundingClientRect().height;if(r.bottom+4+mh>innerHeight-8&&r.top-mh-4>8)m.style.top=(r.top-mh-4)+'px';const on=m.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
+function acPick(inp,v){inp.value=v;acHide();inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}
+document.addEventListener('focusin',ev=>{if(isAc(ev.target))acShow(ev.target,1)});
+document.addEventListener('input',ev=>{if(isAc(ev.target)&&ev.isTrusted)acShow(ev.target)});
+document.addEventListener('focusout',ev=>{if(isAc(ev.target))setTimeout(()=>{if(!isAc(document.activeElement))acHide()},150)});
+document.addEventListener('mousedown',ev=>{const o=ev.target.closest&&ev.target.closest('#acm .hpo');if(!o)return;ev.preventDefault();const m=$('#acm');if(m&&m._inp)acPick(m._inp,o.dataset.acv)});
+document.addEventListener('scroll',ev=>{const m=$('#acm');if(m&&!m.hidden&&!m.contains(ev.target))acHide()},true);
+addEventListener('resize',acHide);
+document.addEventListener('keydown',ev=>{if(!isAc(ev.target))return;const m=$('#acm');if(!m||m.hidden){if(ev.key==='ArrowDown'){ev.preventDefault();acShow(ev.target,1)}return}const O=[...m.querySelectorAll('.hpo')];let i=O.findIndex(o=>o.classList.contains('on'));
+  if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();i=i<0?(ev.key==='ArrowDown'?0:O.length-1):(i+(ev.key==='ArrowDown'?1:-1)+O.length)%O.length;O.forEach((o,k)=>o.classList.toggle('on',k===i));O[i].scrollIntoView({block:'nearest'})}
+  else if(ev.key==='Enter'){if(i>=0){ev.preventDefault();acPick(ev.target,O[i].dataset.acv)}else acHide()}
+  else if(ev.key==='Tab'){if(i>=0&&ev.target.value.trim())acPick(ev.target,O[i].dataset.acv);else acHide()}
+  else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();acHide()}},true);
 document.addEventListener('input',ev=>{if(isHp(ev.target))hpShow(ev.target)});
 document.addEventListener('focusin',ev=>{if(isHp(ev.target)&&ev.target.value)hpShow(ev.target)});
 document.addEventListener('focusout',ev=>{if(isHp(ev.target))setTimeout(()=>{const b=$('#hpa');if(b)b.hidden=true},150)});
@@ -1642,7 +1723,7 @@ function form(e={},o=cur){
   <div class="w"><label>Poké Ball : <b id="bn">${esc(bl)}</b></label><input type="hidden" name="ball" value="${esc(bl)}"><div class="bp">${bpHTML(e.game||lg,bl)}</div></div>
   <label class="w">Date et heure de rencontre (facultatif)<input type="datetime-local" name="dt" value="${e.dt||''}"></label>
   <div class="w seg">${['Mâle','Femelle','Sans sexe'].map(s=>`<label><input type="radio" name="sex" value="${s}"${s===sx?' checked':''}>${s}</label>`).join('')}</div>
-  <label>Talent<input name="ab" list="abl" value="${esc(e.ab)}" placeholder="Choisir ou écrire"></label>
+  <label>Talent<input name="ab" data-acl="abl" autocomplete="off" spellcheck="false" value="${esc(e.ab)}" placeholder="Choisir ou écrire"></label>
   <label id="nw"${NOAT.includes(e.game||lg)?' hidden':''}>Nature<select name="nature"><option value="">—</option>${natOpts(e.nature)}</select></label>
   <label>Surnom (facultatif)<input name="nick" maxlength="20" value="${esc(e.nick)}"></label>
   <label>Nombre de rencontres (facultatif)<input type="number" name="enc" min="0" inputmode="numeric" value="${esc(e.enc)}"></label>
@@ -1776,6 +1857,7 @@ $('#dlg2').addEventListener('close',()=>{editing=null;HUF=null;$('#dlg').classLi
 document.addEventListener('change',ev=>{
   {const hf=ev.target.closest&&ev.target.closest('#hf');if(hf){if(ev.target.name==='sp')ev.target.setCustomValidity('');return hfSync(hf,ev.target.name)}}
   if(ev.target.id==='gens'){gen=+ev.target.value;return render()}
+  if(ev.target.id==='tys'){FIL.ty=ev.target.value;return render()}
   if(ev.target.dataset.imp!==undefined)return impCount();
   if(ev.target.id==='ivr'){impPick();const d0=svDef(IMP.info);IMP.info.ver=ev.target.value;IMP.info.vd=1;if(!IMP.svName||IMP.svName.trim()===d0||/ \(\d+\)$/.test(IMP.svName)&&IMP.svName.startsWith(d0))IMP.svName='';return impRender()}
   if(ev.target.dataset&&ev.target.dataset.imm!==undefined){impPick();return impRender()}
@@ -1795,7 +1877,21 @@ document.addEventListener('change',ev=>{
   if(BI[v]&&!ballsFor(g).some(b=>b[1]===v))v='Poké Ball';
   const no=NOAT.includes(g);fm.querySelector('#nw').hidden=no;if(no)fm.nature.value='';fm.ball.value=v;$('#bn').textContent=v;fm.querySelector('.bp').innerHTML=bpHTML(g,v);calcUI(fm);fillMv(fm)});
 document.addEventListener('input',ev=>{if(ev.target.name==='sp'&&ev.target.form&&ev.target.form.id==='hf'){ev.target.setCustomValidity('');if(spFind(ev.target.value))hfSync(ev.target.form,'sp');return}const fm=ev.target.closest&&ev.target.closest('#f');if(fm){calcUI(fm);if(ev.target.name==='evo')fillMv(fm)}});
-$('#q').addEventListener('input',e=>{q=e.target.value;render()});
+$('#q').addEventListener('input',e=>{q=e.target.value;render();qaShow()});
+$('#q').addEventListener('focus',()=>{if($('#q').value.trim())qaShow()});
+$('#q').addEventListener('blur',()=>setTimeout(()=>{const b=$('#qa');if(b&&document.activeElement!==$('#q')){b.hidden=true;$('#q').setAttribute('aria-expanded','false')}},150));
+$('#qa').addEventListener('mousedown',ev=>{const o=ev.target.closest('.hpo');if(!o)return;ev.preventDefault();qaPick(+o.dataset.qid)});
+$('#q').addEventListener('keydown',ev=>{const box=$('#qa'),O=box.hidden?[]:[...box.querySelectorAll('.hpo')];let i=O.findIndex(o=>o.classList.contains('on'));
+  if((ev.key==='ArrowDown'||ev.key==='ArrowUp')&&O.length){ev.preventDefault();i=(i+(ev.key==='ArrowDown'?1:-1)+O.length)%O.length;O.forEach((o,k)=>o.classList.toggle('on',k===i));O[i].scrollIntoView({block:'nearest'});ev.target.setAttribute('aria-activedescendant','qao'+i)}
+  else if(ev.key==='Enter'){ev.preventDefault();if(i>=0)qaPick(+O[i].dataset.qid)}
+  else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();if(!box.hidden){box.hidden=true;ev.target.setAttribute('aria-expanded','false')}else if(ev.target.value){ev.target.value='';q='';render()}else ev.target.blur()}});
+/* Touche « / » : aller dans la recherche */
+document.addEventListener('keydown',ev=>{if(ev.key!=='/'||ev.ctrlKey||ev.metaKey||ev.altKey||document.querySelector('dialog[open]')||document.body.classList.contains('onstats')||view==='hu')return;const t=ev.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;const i=$('#q');if(!i||!i.offsetParent)return;ev.preventDefault();i.focus();i.select()});
+/* Étiquettes de filtres (×) et « Tu voulais dire » */
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-fx],[data-qfix]');if(!b)return;
+  if(b.dataset.qfix!=null){q=b.dataset.qfix;$('#q').value=q;return render()}
+  const k=b.dataset.fx;if(k==='all'){clearF();gen=0;svf='';return render()}
+  if(k==='q'){q='';$('#q').value=''}else if(k==='gen')gen=0;else if(k==='svf')svf='';else FIL[k]='';render()});
 $('#svs').addEventListener('change',e=>{svf=e.target.value;render()});$('#mqs').addEventListener('change',e=>{MQG=+e.target.value;render()});
 matchMedia('(min-width:1000px)').addEventListener('change',()=>render());
 function loadU(){return fetch('p/u.png').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{for(let i=0;i<UO.length;i+=2)U[i/2]=URL.createObjectURL(new Blob([b.slice(UO[i],UO[i]+UO[i+1])],{type:'image/png'}))}).catch(()=>{})}
