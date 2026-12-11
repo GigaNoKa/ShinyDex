@@ -83,7 +83,7 @@ img{image-rendering:pixelated}.hsp{position:relative;outline:0}.hsp img{image-re
 @media (max-width:480px){.sg{grid-template-columns:repeat(3,1fr)}}
 .mvg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mv{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;margin:6px 4px 0 0;background:var(--bg)}
 .mvt{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.mva{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}.mva input{width:auto}
-.svb{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;background:var(--bg);line-height:1.5}.svb.ok{background:var(--accbg);border-color:transparent}.svb input{margin-top:6px;width:100%}.svp{display:block;margin-top:10px;font-size:13px;color:var(--mut)}.svp select{display:block;width:100%;margin-top:4px}
+.svb{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;background:var(--bg);line-height:1.5}.svb.ok{background:var(--accbg);border-color:transparent}.svb input{margin-top:6px;width:100%}.svw{margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(255,170,60,.14);font-size:13px;line-height:1.45}.svp{display:block;margin-top:10px;font-size:13px;color:var(--mut)}.svp select{display:block;width:100%;margin-top:4px}
 .svc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--bg)}.svn{font-weight:700;font-size:16px;width:100%;margin-bottom:6px}.svm{font-size:13px;color:var(--mut);line-height:1.5}
 #svs{border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);padding:6px 12px;font:inherit;font-size:14px}
 .imp{display:flex;flex-direction:row;color:var(--ink);gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;cursor:pointer}.imp input{width:auto}.imp small{color:var(--mut)}
@@ -725,9 +725,9 @@ function openImport(){
 let PS=(()=>{try{return localStorage.getItem('shinydex-pseudo')||''}catch(e){return ''}})();
 const svDef=(i,ps=PS)=>i.game.split(' / ')[0]+' – '+(ps||i.ot)+' (ID '+String(i.tid).padStart(5,'0')+')',svFp=i=>`g3|${i.game}|${i.tid}|${i.sid}|${i.ot}`,own=(m,i)=>m.tid===i.tid&&m.sid===i.sid;
 /* Plusieurs parties peuvent avoir le même dresseur (même nom, même ID) : en Rubis/Saphir avec une pile de cartouche vide, chaque nouvelle partie reçoit le même ID.
-   On propose la partie la plus récente, ou « nouvelle » si le temps de jeu est plus court qu'au dernier import ; l'utilisateur peut changer (IMP.svPick). */
+   On propose la partie importée le plus récemment ; l'utilisateur peut changer (IMP.svPick). Avertissement si le fichier est moins avancé (temps de jeu) que la dernière version. */
 function svFind(){const{info,mons}=IMP,fp=svFp(info),C=SV.filter(x=>x.fp===fp).sort((a,b)=>(b.last||0)-(a.last||0));
-  if(IMP.svPick===undefined)IMP.svPick=C.length&&!(info.pt!=null&&C[0].pt!=null&&info.pt<C[0].pt)?C[0].id:(C.length?'new':'');
+  if(IMP.svPick===undefined)IMP.svPick=C.length?C[0].id:'';
   let s=IMP.svPick==='new'?null:C.find(x=>x.id===IMP.svPick)||null;
   const keys=new Set(mons.filter(m=>own(m,info)).map(m=>m.key)),old=Object.values(S).flat().filter(e=>e.imp&&keys.has(e.imp));
   return{s,C,legacy:IMP.svPick==='new'?0:old.length}}
@@ -735,9 +735,10 @@ function impRender(){
   const{info,mons}=IMP,sh=mons.filter(m=>m.shiny),done=impKeys(),pk=IMP.pick||{};
   const{s:ks,C,legacy}=svFind(),nw=sh.filter(m=>!done.has(m.key)).length,known=ks||legacy>0,ptx=x=>Math.floor(x.pt/60)+' h '+String(x.pt%60).padStart(2,'0'),hm=x=>x.pt!=null?' · temps de jeu '+ptx(x):'';
   const pkr=C.length?`<label class="svp">${known?'Ce n’est pas la bonne partie ?':'Ou ajoute-la à une partie existante :'}<select id="svp">${C.map(x=>`<option value="${x.id}"${ks&&ks.id===x.id?' selected':''}>${esc(x.name)}${hm(x)}</option>`).join('')}<option value="new"${ks?'':' selected'}>➕ C’est une autre partie (nouvelle)</option></select></label>`:'';
-  const why=!ks&&C.length?`<br><small>Un dresseur du même nom avec le même ID existe déjà. ${info.pt!=null&&C[0].pt!=null&&info.pt<C[0].pt?`Le temps de jeu de ce fichier (${ptx(info)}) est plus court qu’au dernier import de « ${esc(C[0].name)} » (${ptx(C[0])}) : c’est sans doute une autre partie.`:'Si c’est la même partie, choisis-la ci-dessous.'}</small>`:'';
+  const why=!ks&&C.length?'<br><small>Un dresseur du même nom avec le même ID existe déjà. Si c’est la même partie, choisis-la ci-dessous.</small>':'',
+    old=ks&&info.pt!=null&&ks.pt!=null&&info.pt<ks.pt?`<div class="svw">⚠ Ce fichier est <b>moins avancé</b> que la dernière version importée (${ptx(info)} de jeu contre ${ptx(ks)}). S’il s’agit d’une ancienne copie, il deviendra la dernière version et l’actuelle passera en « Version précédente ». Si c’est une autre partie recommencée avec le même dresseur, choisis « C’est une autre partie » ci-dessous.</div>`:'';
   const nmDef=()=>{const b=svDef(info);let n=b,k=2;while(SV.some(x=>x.name===n))n=b+' ('+(k++)+')';return n};
-  const sb=known?`<div class="svb ok"><b>✓ Partie reconnue</b> : ${esc(ks?ks.name:svDef(info))}<br><small>${ks?`Importée ${ks.imports||1} fois, dernier import le ${fmtD(ks.last)}.`:`Retrouvée grâce à ${legacy} Pokémon déjà importés.`} ${nw?`<b>${nw}</b> nouveau${nw>1?'x':''} shiny à ajouter.`:'Aucun nouveau shiny : tout est déjà dans ta collection.'}</small>${pkr}</div>`:`<div class="svb"><b>Nouvelle partie</b> : donne-lui un nom${why}<br><input id="svn" value="${esc(IMP.svName||nmDef())}" maxlength="40" aria-label="Nom de la partie">${pkr}</div>`;
+  const sb=known?`<div class="svb ok"><b>✓ Partie reconnue</b> : ${esc(ks?ks.name:svDef(info))}<br><small>${ks?`Importée ${ks.imports||1} fois, dernier import le ${fmtD(ks.last)}.`:`Retrouvée grâce à ${legacy} Pokémon déjà importés.`} ${nw?`<b>${nw}</b> nouveau${nw>1?'x':''} shiny à ajouter.`:'Aucun nouveau shiny : tout est déjà dans ta collection.'}</small>${old}${pkr}</div>`:`<div class="svb"><b>Nouvelle partie</b> : donne-lui un nom${why}<br><input id="svn" value="${esc(IMP.svName||nmDef())}" maxlength="40" aria-label="Nom de la partie">${pkr}</div>`;
   const svNm=ks?ks.name:(IMP.svName||'').trim()||svDef(info),grp=new Map();impSync(false,'',svNm).forEach(([e,o,t])=>{(grp.get(e)||grp.set(e,{o,t:[]}).get(e)).t.push(t)});IMP.nup=grp.size;
   const upN=grp.size?`<div class="note" style="margin:12px 0 0;padding:12px 16px"><b>✎ ${grp.size} capture${grp.size>1?'s':''} déjà dans ta collection ${grp.size>1?'seront mises':'sera mise'} à jour</b><ul style="margin:6px 0 0;padding-left:18px">${[...grp.entries()].map(([e,g])=>`<li>${esc(P[spOf(e,g.o)-1][1])}${e.nick?' « '+esc(e.nick)+' »':''} : ${g.t.join(', ')}</li>`).join('')}</ul></div>`:'';
   const head=`<p class="hint" style="margin:12px 0 8px">${esc(info.game)} · Dresseur <b>${esc(info.ot)}</b> (ID ${info.tid} / ${info.sid})${hm(info)} · ${info.total} Pokémon lus, dont <b>${sh.length}</b> shiny.</p>${sb}${upN}`;
@@ -768,7 +769,7 @@ function impAdd(fin){
   snap('Import de la partie','Avant l’import d’un .sav ('+IMP.info.game+(IMP.info.ot?', '+IMP.info.ot:'')+')');
   const sel=IMP.sel||[],info=IMP.info,{s:ks}=svFind();let sv=ks;
   if(!sv){const nm=(IMP.svName||'').trim();sv={id:uid(),fp:svFp(info),name:nm||$('#svn')&&$('#svn').value.trim()||svDef(info),game:info.game,games:info.game.split(' / '),ot:info.ot,tid:info.tid,sid:info.sid,imports:0,created:Date.now()};SV.push(sv)}
-  sv.imports=(sv.imports||0)+1;sv.last=Date.now();if(info.pt!=null)sv.pt=Math.max(sv.pt||0,info.pt);IMP.svPick=sv.id;
+  sv.imports=(sv.imports||0)+1;sv.last=Date.now();if(info.pt!=null)sv.pt=info.pt;IMP.svPick=sv.id;
   impSync(true,sv.id,sv.name);saveSV();savKeep(sv.id);
   const ids=[];
   sel.forEach(m=>{const mm=own(m,info),e={id:uid(),game:m.game,ball:m.ball,sex:m.sex,ab:m.ab,nature:m.nature,nick:m.nick,place:(m.fill&&m.fill.place!==undefined?m.fill.place:m.loc),dt:(m.fill&&m.fill.dt)||'',lv:String(m.lv),enc:(m.fill&&m.fill.enc)||'',imp:m.key,ot:m.ot,isp:String(m.sp)};if(m.fm)e.fm=m.fm;if(m.fill&&m.fill.hm)e.hm=m.fill.hm;if(mm)e.sv=sv.id;else e.tr='1';
@@ -812,7 +813,7 @@ async function saveFile(name,data){
 const IDB=(()=>{let p;const op=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('shinydex',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('rp',{keyPath:'id'});d.createObjectStore('sav',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const tx=(st,m,f)=>op().then(d=>new Promise((res,rej)=>{const t=d.transaction(st,m),q=f(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
   return {all:st=>tx(st,'readonly',s=>s.getAll()).catch(()=>[]),get:(st,k)=>tx(st,'readonly',s=>s.get(k)),put:(st,v)=>tx(st,'readwrite',s=>s.put(v)),del:(st,k)=>tx(st,'readwrite',s=>s.delete(k))}})();
-const RPMAX=10,SAVMAX=Infinity,MT='shinydex-mt';
+const RPMAX=10,SAVMAX=2,MT='shinydex-mt';
 const nCap=s=>Object.values(s||{}).reduce((a,b)=>a+(Array.isArray(b)?b.length:0),0);
 const fmtDT=t=>new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const kb=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' Mo':Math.round(n/1024)+' Ko';
@@ -825,7 +826,7 @@ async function rpTake(lab){try{const d={S:JSON.stringify(S),SV:JSON.stringify(SV
 function setAll(s,sv,hu,ps){S=s||{};SV=sv||[];HU=hu||[];if(typeof ps==='string'){PS=ps;lss('shinydex-pseudo',ps)}if(svf&&svf!=='-'&&!SV.some(x=>x.id===svf))svf='';saveSV();saveHU();save()}
 async function rpBack(id){const x=await IDB.get('rp',id);if(!x)return;await rpTake('Avant le retour au point du '+fmtDT(x.t));setAll(JSON.parse(x.S),JSON.parse(x.SV),JSON.parse(x.HU||'[]'));render();openRP();toast('Données revenues au '+fmtDT(x.t)+'.')}
 const sha=async b=>{try{return [...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}};
-/* garde le fichier .sav importé (tous, dans sa partie ; le même fichier n'est jamais gardé deux fois) */
+/* garde le fichier .sav importé (2 versions par partie : la dernière et celle d'avant ; le même fichier n'est jamais gardé deux fois) */
 async function savKeep(svId){try{if(!IMP||!IMP.buf||IMP.kept)return;IMP.kept=1;const h=await sha(IMP.buf),L=(await IDB.all('sav')).filter(x=>x.sv===svId).sort((a,b)=>b.t-a.t),same=h&&L.find(x=>x.h===h),info={t:Date.now(),sh:IMP.mons.filter(m=>m.shiny).length,add:(IMP.sel||[]).length};
   if(same){await IDB.put('sav',Object.assign(same,info))}else{await IDB.put('sav',Object.assign({id:uid(),sv:svId,name:IMP.fname||'partie.sav',size:IMP.buf.byteLength,buf:IMP.buf,h},info));}
   const K=(await IDB.all('sav')).filter(x=>x.sv===svId).sort((a,b)=>b.t-a.t);for(const x of K.slice(SAVMAX))await IDB.del('sav',x.id);drvSoon()}catch(e){}}
@@ -864,10 +865,10 @@ async function drvSync(manual){
   DRV.busy=0;drvUI();head();if(DRV.again){DRV.again=0;drvSoon()}}
 /* Dossier visible « ShinyDex » dans Mon Drive (droit drive.file : l'appli ne voit que ce qu'elle a créé).
    Chaque élément est reconnu par ses appProperties (k = rôle, id = identifiant), pas par son nom : on peut le renommer ou le déplacer. */
-const DLG=(navigator.language||'fr').toLowerCase().startsWith('fr')?{root:'ShinyDex',data:'Mes données ShinyDex.json',rp:'Points de restauration',sv:'Parties',read:'À lire.txt',
-  txt:'Ce dossier est géré par ShinyDex.\n\n• « Mes données ShinyDex.json » : toutes tes captures, tes parties et tes shasses en cours. ShinyDex le met à jour tout seul.\n• « Points de restauration » : une copie de tes données avant chaque action risquée (les 10 dernières). On y revient depuis ShinyDex › Sauvegardes › Points de restauration.\n• « Parties » : un dossier par partie, avec tous les fichiers .sav importés.\n\nTu peux renommer ou déplacer ce dossier. Évite de modifier ou de supprimer les fichiers à la main : ShinyDex les recrée ou les met à jour à la prochaine synchronisation.\n'}
- :{root:'ShinyDex',data:'My ShinyDex data.json',rp:'Restore points',sv:'Game saves',read:'Read me.txt',
-  txt:'This folder is managed by ShinyDex.\n\n• "My ShinyDex data.json": all your catches, game saves and ongoing hunts, updated automatically.\n• "Restore points": a copy of your data before each risky action (last 10).\n• "Game saves": one folder per game save, with the all imported .sav files.\n\nYou can rename or move this folder. Avoid editing or deleting the files by hand.\n'};
+const DLG=(navigator.language||'fr').toLowerCase().startsWith('fr')?{root:'ShinyDex',data:'Mes données ShinyDex.json',rp:'Points de restauration',sv:'Parties',prev:'Version précédente',read:'À lire.txt',
+  txt:'Ce dossier est géré par ShinyDex.\n\n• « Mes données ShinyDex.json » : toutes tes captures, tes parties et tes shasses en cours. ShinyDex le met à jour tout seul.\n• « Points de restauration » : une copie de tes données avant chaque action risquée (les 10 dernières). On y revient depuis ShinyDex › Sauvegardes › Points de restauration.\n• « Parties » : un dossier par partie, avec le dernier fichier .sav importé (nom d’origine, prêt à remettre dans un émulateur ou une cartouche) et, dans « Version précédente – date », celui d’avant.\n\nTu peux renommer ou déplacer ce dossier. Évite de modifier ou de supprimer les fichiers à la main : ShinyDex les recrée ou les met à jour à la prochaine synchronisation.\n'}
+ :{root:'ShinyDex',data:'My ShinyDex data.json',rp:'Restore points',sv:'Game saves',prev:'Previous version',read:'Read me.txt',
+  txt:'This folder is managed by ShinyDex.\n\n• "My ShinyDex data.json": all your catches, game saves and ongoing hunts, updated automatically.\n• "Restore points": a copy of your data before each risky action (last 10).\n• "Game saves": one folder per game save, with the latest imported .sav file (original name) and, in "Previous version – date", the one before.\n\nYou can rename or move this folder. Avoid editing or deleting the files by hand.\n'};
 const fnSafe=s=>String(s||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\s+/g,' ').trim().slice(0,110)||'?';
 const stamp=t=>{const d=new Date(+t),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}h${p(d.getMinutes())}`};
 const FOLDER='application/vnd.google-apps.folder';let DF=[];
@@ -886,7 +887,7 @@ const dRead=async(f,bin)=>{const r=await gfetch('GET',GD+'/'+f.id+'?alt=media');
 /* dossier ShinyDex et sous-dossiers (recréés s'ils ont été supprimés) */
 async function dDir(k,name,parent,id){let f=dOne(k,id);if(!f)f=await dCreate({name,mimeType:FOLDER,parents:parent?[parent.id]:undefined,appProperties:Object.assign({k},id?{id,nm:name}:{})});
   else if(id&&ap(f).nm!==name)await dUpdate(f,{name,appProperties:{nm:name}});return f}
-async function dRoot(){const root=await dDir('root',DLG.root);lss('shinydex-droot',root.id);if(!dOne('readme'))await dCreate({name:DLG.read,parents:[root.id],appProperties:{k:'readme'}},DLG.txt,'text/plain');return root}
+async function dRoot(){const root=await dDir('root',DLG.root);lss('shinydex-droot',root.id);const rd=dOne('readme');if(!rd)await dCreate({name:DLG.read,parents:[root.id],appProperties:{k:'readme',v:'2'}},DLG.txt,'text/plain');else if(ap(rd).v!=='2'){await dUpdate(rd,{appProperties:{v:'2'}},DLG.txt,'text/plain');rd.appProperties=Object.assign({},ap(rd),{v:'2'})}return root}
 async function drvData(){const f=dOne('data');if(!f)return null;const R=await dRead(f);R.t=+R.t||+ap(f).t||0;return R}
 async function drvPush(t){const root=await dRoot(),f=dOne('data'),body=JSON.stringify({v:1,t,S,SV,HU,ps:PS});
   if(f)await dUpdate(f,{appProperties:{t:String(t)}},body,'application/json');else await dCreate({name:DLG.data,parents:[root.id],appProperties:{k:'data',t:String(t)}},body,'application/json')}
@@ -900,7 +901,7 @@ async function drvExtras(){
   for(const f of rr)if(!ks.has(ap(f).id))await dTrash(f);
   for(const x of keep){if(!x.l&&x.f)await IDB.put('rp',await dRead(x.f));
     if(x.l&&!x.f)await dCreate({name:fnSafe(stamp(x.t)+' - '+x.l.lab)+'.json',parents:[rpd.id],appProperties:{k:'rp',id:x.id,t:String(x.t)}},JSON.stringify(x.l),'application/json')}
-  /* parties : un dossier par partie (nommé comme la partie), tous ses .sav dedans */
+  /* parties : un dossier par partie (nommé comme la partie) ; dedans, le dernier .sav (nom d'origine) et le sous-dossier « Version précédente – date » avec celui d'avant */
   const svd=await dDir('svdir',DLG.sv,root),live=new Map(SV.map(s=>[s.id,s]));
   for(const f of dAll('part'))if(!live.has(ap(f).id))await dTrash(f);
   const rs=dAll('sav'),ls=await IDB.all('sav'),U=new Map();
@@ -910,11 +911,12 @@ async function drvExtras(){
   for(const x of ls)if(!ks2.has(x.id))await IDB.del('sav',x.id);
   for(const f of rs)if(!ks2.has(ap(f).id))await dTrash(f);
   for(const [svId,L] of Object.entries(by)){const s=live.get(svId),pd=await dDir('part',fnSafe(s.name),svd,svId);
-    for(const x of L){const nm=x.l?fnSafe(stamp(x.t)+' - '+x.l.name):'',meta=x.l?{k:'sav',id:x.id,sv:svId,t:String(x.t),nm:x.l.name.slice(0,60),sh:String(x.l.sh),add:String(x.l.add),h:(x.l.h||'').slice(0,16),size:String(x.l.size)}:null;
-      if(x.l&&!x.f)await dCreate({name:nm,parents:[pd.id],appProperties:meta},new Blob([x.l.buf]),'application/octet-stream');
+    for(let i=0;i<L.length;i++){const x=L[i],par=i?await dDir('prev',fnSafe(DLG.prev+' – '+stamp(x.t)),pd,svId):pd,nm=x.l?fnSafe(x.l.name):'',meta=x.l?{k:'sav',id:x.id,sv:svId,t:String(x.t),nm:x.l.name.slice(0,60),sh:String(x.l.sh),add:String(x.l.add),h:(x.l.h||'').slice(0,16),size:String(x.l.size)}:null;
+      if(x.l&&!x.f)await dCreate({name:nm,parents:[par.id],appProperties:meta},new Blob([x.l.buf]),'application/octet-stream');
       else if(!x.l&&x.f){const a=ap(x.f);await IDB.put('sav',{id:x.id,sv:svId,t:+a.t,name:a.nm||x.f.name,sh:+a.sh||0,add:+a.add||0,h:a.h||'',size:+a.size||0,buf:await dRead(x.f,1)})}
-      else if(x.l&&x.f){if(+ap(x.f).t!==x.l.t)await dUpdate(x.f,{name:nm,appProperties:{t:String(x.l.t),sh:String(x.l.sh),add:String(x.l.add)}});
-        if(!(x.f.parents||[]).includes(pd.id))await gfetch('PATCH',GD+'/'+x.f.id+'?addParents='+pd.id+'&removeParents='+(x.f.parents||[]).join(','),'{}','application/json')}}}}
+      else if(x.l&&x.f){if(+ap(x.f).t!==x.l.t||x.f.name!==nm){await dUpdate(x.f,{name:nm,appProperties:{t:String(x.l.t),sh:String(x.l.sh),add:String(x.l.add)}});x.f.name=nm}}
+      if(x.f&&!(x.f.parents||[]).includes(par.id)){await gfetch('PATCH',GD+'/'+x.f.id+'?addParents='+par.id+'&removeParents='+(x.f.parents||[]).join(','),'{}','application/json');x.f.parents=[par.id]}}
+    const pv=dOne('prev',svId);if(L.length<2&&pv){await dTrash(pv);DF=DF.filter(f=>f!==pv)}}}
 function drvConflict(R){const d=$('#dlg2');
   d.innerHTML=`<div class="dh"><h2>Quelles données garder ?</h2></div><div class="db"><p style="margin-top:0">Les données de cet appareil et celles de ton Google Drive sont différentes. Choisis celles à garder : les autres seront remplacées, mais un <b>point de restauration</b> est créé avant, pour pouvoir revenir en arrière.</p>
   <div class="dcf"><div class="pn"><h3>Google Drive</h3><p><b>${nCap(R.S)}</b> capture${nCap(R.S)>1?'s':''} · ${(R.HU||[]).length} shasse${(R.HU||[]).length>1?'s':''} en cours<br><small>modifié le ${fmtDT(R.t)}</small></p><button class="btn pri" data-act="dcfd">Garder Google Drive</button></div>
@@ -952,8 +954,8 @@ async function openRP(){
   svShell('rp',`<p class="hint" style="margin-top:0">Avant chaque action risquée (import d’un .sav, restauration, suppression, remise à zéro…), ShinyDex prend une photo de tes données. Tu peux revenir à l’une d’elles à tout moment : un nouveau point est créé juste avant, pour pouvoir annuler ce retour. Les ${RPMAX} derniers points sont gardés${drvOn()?', aussi dans ton Google Drive':''}.</p>${L.length?`<div class="rpl">${L.map(x=>`<div class="rpi"><div><b>${esc(fmtDT(x.t))}</b><br><span>${esc(x.lab)}</span><small>${x.n} capture${x.n>1?'s':''}${x.h?' · '+x.h+' shasse'+(x.h>1?'s':'')+' en cours':''}</small></div><button class="btn" data-act="rpgo" data-id="${x.id}">Revenir à ce point</button></div>`).join('')}</div>`:'<p class="empty" style="padding:20px 0">Aucun point de restauration pour l’instant. Le premier sera créé avant ta prochaine action risquée.</p>'}`)}
 async function openSaves(){
   const H=(await IDB.all('sav')).sort((a,b)=>b.t-a.t),hs=id=>H.filter(x=>x.sv===id);
-  svShell('sv',`<p style="margin-top:0" class="hint">Les parties de tes jeux, retrouvées dans tes fichiers .sav. Une partie est reconnue grâce à son jeu, au nom du dresseur et à son ID (TID/SID) : réimporter un fichier de la même partie la retrouve automatiquement. Tous les fichiers importés sont gardés, rangés par partie, et peuvent être retéléchargés.</p>${SV.length?SV.map(s=>{const h=hs(s.id);return `<div class="svc"><input class="svn" data-svn="${s.id}" value="${esc(s.name)}" aria-label="Nom de la partie" maxlength="40"><div class="svm">${esc(s.game||'')}${s.ot?` · Dresseur <b>${esc(s.ot)}</b> · ID ${s.tid} / ${s.sid}`:''}<br>${svCount(s.id)} capture${svCount(s.id)>1?'s':''}${s.imports?` · importée ${s.imports} fois · dernier import le ${fmtD(s.last)}`:' · saisie manuelle'}</div>
-  <div class="svh"><div class="svhl">Fichiers importés${h.length?` (${h.length})`:''}</div>${h.length?h.map(x=>`<div class="svhi"><span><b>${esc(fmtDT(x.t))}</b> · ${x.sh} shiny lu${x.sh>1?'s':''}${x.add?' · '+x.add+' ajouté'+(x.add>1?'s':''):''} · ${kb(x.size)}<small>${esc(x.name)}</small></span><button class="btn" data-act="savdl" data-id="${x.id}">Télécharger le .sav</button></div>`).join(''):'<p class="hint" style="margin:4px 0 0">Aucun fichier gardé : les prochains imports de cette partie apparaîtront ici.</p>'}</div>
+  svShell('sv',`<p style="margin-top:0" class="hint">Les parties de tes jeux, retrouvées dans tes fichiers .sav. Une partie est reconnue grâce à son jeu, au nom du dresseur et à son ID (TID/SID) : réimporter un fichier de la même partie la retrouve automatiquement. Pour chaque partie, la dernière version importée et celle d’avant sont gardées et peuvent être retéléchargées (avec leur nom d’origine).</p>${SV.length?SV.map(s=>{const h=hs(s.id);return `<div class="svc"><input class="svn" data-svn="${s.id}" value="${esc(s.name)}" aria-label="Nom de la partie" maxlength="40"><div class="svm">${esc(s.game||'')}${s.ot?` · Dresseur <b>${esc(s.ot)}</b> · ID ${s.tid} / ${s.sid}`:''}<br>${svCount(s.id)} capture${svCount(s.id)>1?'s':''}${s.imports?` · importée ${s.imports} fois · dernier import le ${fmtD(s.last)}`:' · saisie manuelle'}</div>
+  <div class="svh"><div class="svhl">Versions gardées</div>${h.length?h.map((x,i)=>`<div class="svhi"><span><b>${i?'Version précédente':'Dernière version'}</b> · importée le ${esc(fmtDT(x.t))} · ${x.sh} shiny lu${x.sh>1?'s':''}${x.add?' · '+x.add+' ajouté'+(x.add>1?'s':''):''} · ${kb(x.size)}<small>${esc(x.name)}</small></span><button class="btn" data-act="savdl" data-id="${x.id}">Télécharger le .sav</button></div>`).join(''):'<p class="hint" style="margin:4px 0 0">Aucun fichier gardé : les prochains imports de cette partie apparaîtront ici.</p>'}</div>
   <div class="act" style="margin-top:10px;padding-top:0;border:0"><button class="btn" data-act="svview" data-id="${s.id}">Voir ses captures</button><button class="btn del" data-act="svdel" data-id="${s.id}">Supprimer</button></div></div>`}).join(''):'<p class="empty" style="padding:20px 0">Aucune partie pour l’instant. Importe un fichier .sav avec le bouton « Importer un .sav ».</p>'}`)}
 async function savDl(id){const x=await IDB.get('sav',id);if(!x)return toast('Fichier introuvable.');const r=await saveFile(x.name,new Blob([x.buf],{type:'application/octet-stream'}));if(r==='ok'||r==='fb')toast('Fichier .sav téléchargé : '+x.name)}
 

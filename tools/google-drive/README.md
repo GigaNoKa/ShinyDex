@@ -8,10 +8,12 @@ Arborescence (noms en français si le navigateur est en français, sinon en angl
 📁 ShinyDex
    📄 À lire.txt                      (explique le dossier)
    📄 Mes données ShinyDex.json       (captures, parties, shasses en cours)
-   📁 Points de restauration          (10 derniers, « 2026-12-11 18h30 - Avant l’import d’un .sav (Cristal, BATOU).json »)
+   📁 Points de restauration          (10 derniers, « 2026-12-11 18h30 - Avant l’import d’un .sav (Cristal, SACHA).json »)
    📁 Parties
-      📁 Cristal – Batou              (un dossier par partie, renommé avec la partie)
-         📄 2026-12-11 18h30 - Pokemon Crystal.sav   (tous les imports)
+      📁 Cristal – Sacha              (un dossier par partie, renommé avec la partie)
+         📄 Pokemon Crystal.sav                   (dernière version importée, nom d’origine)
+         📁 Version précédente – 2026-12-08 21h10
+            📄 Pokemon Crystal.sav                (la version d’avant)
 ```
 Chaque élément est reconnu par ses `appProperties` (`k` = rôle, `id`), pas par son nom : l'utilisateur peut renommer ou déplacer le dossier. Ce qui est supprimé dans le Drive est recréé à la synchro suivante ; ce que ShinyDex retire part dans la corbeille du Drive (récupérable 30 jours).
 
@@ -38,7 +40,7 @@ Tant que Google n'a pas vérifié l'appli, l'écran de connexion peut afficher �
 
 ## Fonctionnement (index.html)
 - Bibliothèque Google Identity Services chargée à la demande (`gis()`), jeton d'accès de 1 h (`drvAuth()`, toujours depuis un clic : sinon le navigateur bloque la fenêtre Google). Pas de serveur, pas de secret.
-- Fichiers : `dRoot()`/`dDir()` (dossiers), `drvPush()`/`drvData()` (données `{v,t,S,SV,HU}`, date aussi dans `appProperties.t`), `drvExtras()` (points et .sav, union des deux côtés puis 10 points / tous les .sav, un dossier par partie). Lien « Ouvrir le dossier ShinyDex » (`shinydex-droot`).
+- Fichiers : `dRoot()`/`dDir()` (dossiers), `drvPush()`/`drvData()` (données `{v,t,S,SV,HU}`, date aussi dans `appProperties.t`), `drvExtras()` (points et .sav, union des deux côtés puis 10 points / 2 versions de .sav par partie). Lien « Ouvrir le dossier ShinyDex » (`shinydex-droot`).
 - `drvSync()` : compare la date du Drive (`t`) à `shinydex-dsync` (dernière synchro) et `shinydex-mt` (dernière modification locale) ; un seul côté a changé → copie ; les deux → fenêtre « Quelles données garder ? » (`drvConflict`), avec point de restauration avant de remplacer.
 - Chaque enregistrement (`save`/`saveSV`/`saveHU`, points, .sav) relance une synchro 3 s plus tard (`drvSoon`). Sans jeton valide, bouton « ☁ Synchroniser Drive » dans l'en-tête (`#drv`, `drvUI()`).
 - Test sans vrai Google : `tools/google-drive/test_drive.js` (faux Google + deux appareils, Playwright).
