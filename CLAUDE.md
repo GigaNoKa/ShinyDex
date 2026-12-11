@@ -18,7 +18,7 @@ L'utilisateur parle **français** : réponds-lui en français, interface de l'ap
   - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `favicon.png` : installation en PWA.
   - `p/` : lots de sprites animés, chargés à la demande. `s/` : atlas des formes. `k/` : atlas des dos fixes.
   - `c/` : images des 20 cartouches de jeu en 3D (vue de 3/4 choisie par l'utilisateur, **sans ombre**, WebP, ~320 Ko en tout), affichées à côté du nom dans chaque fiche de capture (table `CART` jeu→fichier et `cartImg()` dans index.html : cadre `span.cart`, lueur blanche sur l’image en thème sombre ; Bleu = étiquette américaine). Game Boy et DS : modèles 3D Sketchfab (CC-BY, crédits obligatoires) ; GBA et Cristal : photo mise en volume. Fabrication : `tools/cartouches/README.md`.
-  - `fonts/` : police hébergée sur le site (Bricolage Grotesque, licence OFL). **Pour la changer : suivre le mode d'emploi en tête de `fonts/fonts.css`** (variable `--font`).
+  - `fonts/` : police hébergée sur le site (Bricolage Grotesque, licence OFL). **Pour la changer : suivre le mode d'emploi en tête de `fonts/fonts.css`** (variable `--font`). Grands titres (h1, h2) : police pixel **Upheaval TT** (Brian Kent, gratuite, garder `upheaval.txt` à côté et ne pas modifier le `.ttf`), variable `--font-titre`, tailles multiples de 20 px pour rester nette.
 - `tools/` : scripts de fabrication des sprites et de test (voir plus bas). `raw/` (ignoré par git) : sprites bruts téléchargés.
 
 ## Comment l'appli est faite (index.html)
@@ -30,6 +30,7 @@ L'utilisateur parle **français** : réponds-lui en français, interface de l'ap
 - Sprites animés : table `ANS` (gens 1-3 et 5, lots `p/*.gif` ; ceux de la 5e gén. s'appellent `p/0.gif`…`p/19.gif`, sans préfixe) et `hydrate()` qui remplace les images après coup.
   `getPart()` ne télécharge que le morceau utile d'un lot (requête HTTP « Range ») ; si le serveur ne sait pas découper, il prend le lot entier. Le service worker garde chaque morceau à part (`…?part=début-fin`).
   L'atlas des dos fixes `k/` n'est chargé que si le dos animé manque ou échoue (`data-src`).
+  Pause entre deux animations : `pauseAnim()` allonge une image de chaque GIF/APNG à `ANIM_PAUSE` secondes (9) au moment de créer le blob (fichiers serveur inchangés). Pause sur la dernière image, ou sur la première pour les sprites listés dans `HOLD0` (dernière image ≠ pose de repos, calculé une fois en Python).
 - Démarrage : le Pokédex s'affiche tout de suite, puis les sprites fixes (`p/u.png`, préchargé) remplacent les images vides (`img[data-u]`).
   **4e génération** (Diamant, Perle, Platine, HeartGold, SoulSilver) : tables `FRT` (faces) et `BRT` (dos) `{famille:{clé:[lot,offset,longueur]}}`, familles `qd` (DP), `qp` (Platine), `qh` (HGSS).
   Lots APNG `p/z{h|p|d}{n}.png` (faces) et `p/b{h|p|d}{n}.png` (dos), en palette sans perte. Affichage ×2 entier (160 px) via `hsp()` (classe `.z4`).

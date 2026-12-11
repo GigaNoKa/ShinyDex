@@ -16,6 +16,7 @@
       <link rel="preload" href="fonts/…woff2"> (nom du fichier latin).
    6. Dans docs/sw.js, mets à jour les noms de fichiers dans SHELL
       et augmente VERSION.
+   Les grands titres ont leur propre police : voir --font-titre en bas.
    Pour juste essayer une police déjà installée sur l'ordinateur,
    il suffit de changer --font (ex. : --font: Georgia, serif;).
    ===================================================================== */
@@ -39,5 +40,21 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* Police des grands titres : Upheaval TT, par Brian Kent (Ænigma Fonts).
+   Gratuite pour tout usage, à condition de garder upheaval.txt à côté
+   et de ne pas modifier le fichier : on sert donc le .ttf d'origine.
+   C'est une police « pixel » : elle est nette en tailles multiples de 20 px
+   (20, 40, 60…). Elle n'est pas faite pour les petits textes. */
+@font-face {
+  font-family: 'Upheaval';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(upheavtt.ttf) format('truetype');
+}
+
 /* Police utilisée par toute l'appli (les polices suivantes servent de secours) */
 :root { --font: 'Bricolage Grotesque', system-ui, -apple-system, "Segoe UI", sans-serif; }
+/* Police des grands titres (titre du site, titres des fenêtres). Pour revenir à la police
+   normale partout : --font-titre: var(--font); */
+:root { --font-titre: 'Upheaval', 'Bricolage Grotesque', system-ui, sans-serif; }

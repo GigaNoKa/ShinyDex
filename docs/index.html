@@ -14,6 +14,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preload" href="p/u.png" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="fonts/upheavtt.ttf" as="font" type="font/ttf" crossorigin="anonymous">
 <!-- Police : pour la changer, voir les explications dans fonts/fonts.css -->
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -220,6 +221,12 @@ header{max-width:none;padding:22px max(28px,calc((100vw - 1800px)/2 + 28px)) 24p
 @media (max-width:700px){.bar2{position:static}}
 #tst{gap:6px}#tst span{margin-right:10px}
 @media (max-width:520px){#fp{padding:10px 16px 2px}.hb{grid-template-columns:90px 1fr auto}.pn{padding:14px}}
+
+/* Grands titres : police pixel Upheaval (voir fonts/fonts.css). Tailles multiples de 20 px pour rester nettes. */
+h1,h2{font-family:var(--font-titre);font-weight:400;letter-spacing:.01em;line-height:1.05;font-synthesis:none}
+h1{font-size:60px}
+h2,.huhd h2,.dh h2,.spb h2{font-size:40px}
+@media (max-width:520px){h1{font-size:40px}h2,.huhd h2,.dh h2,.spb h2{font-size:30px}}
 </style>
 </head>
 <body>
@@ -306,17 +313,34 @@ const getPart=(n,x,o,l)=>{const k=n+':'+o+':'+l;if(PRC[k])return PRC[k];
     if(r.status===206){const cr=r.headers.get('Content-Range')||'';return r.arrayBuffer().then(b=>{if(b.byteLength===l&&(!cr||cr.startsWith('bytes '+o+'-')))return b;delete PRC[k];return getPack(n,x).then(B=>B.slice(o,o+l))})}
     if(!r.ok)throw 0;
     const all=r.arrayBuffer();PKC[n]=all;return all.then(b=>b.slice(o,o+l))}).catch(x0=>{delete PRC[k];throw x0})};
+/* Pause entre deux animations : la dernière image de chaque GIF / APNG dure ANIM_PAUSE secondes
+   (le Pokémon s'anime, reste immobile, puis recommence). Le fichier d'origine n'est pas modifié sur le serveur. */
+const ANIM_PAUSE=9;
+/* Sprites dont la dernière image n'est pas la pose de repos : la pause se fait sur la 1re image (clé famille+f/b → numéros). */
+const HOLD0={"cf":"5 12 14 15 16 18 20 31 41 48 51 55 58 71 79 84 88 90 92 94 102 103 107 109 110 115 123 133 140 141 144 145 146 148 155 159 165 167 168 178 181 195 203 207 219 223 225 227 233 243 249","eb":"16 18 19 20 21 23 25 26 48 53 81 82 84 91 98 107 123 125 135 145 148 164 165 167 169 171 181 206 215 220 225 236 243 263 269 290 330 331 341 347 361 362 374","ef":"19 95","fb":"201-c 201-d 201-e 201-f 201-g 201-h 201-i 201-k 201-l 201-p 201-u 201-w 201-x 201-y 201-z 412-trash 479-fan 479-frost 479-heat 479-mow 487-origin 493-bug 493-dark 493-dragon 493-electric 493-fighting 493-fire 493-flying 493-ghost 493-grass 493-ground 493-ice 493-poison 493-psychic 493-rock 493-steel 493-unknown 493-water 585-autumn 586-summer 586-winter 641-therian","ff":"201-k 201-p 201-r 201-s 201-u 201-w 201-x 386-speed 413-sandy 423-east 479-fan 479-heat 493-unknown 585-summer 586-winter","qdb":"20 25 41 65 85 123 130 165 166 178 186 190 194 195 198 202 203 207 212 214 215 217 224 229 255 257 272 274 316 317 323 332 350 358 398 400 402 404 405 415 417 419 443 444 445 454 457 461 464","qdf":"19 25 26 41 42 45 64 65 84 85 111 112 118 119 123 129 130 154 178 185 190 194 195 198 203 212 215 217 221 224 229 256 257 267 269 307 308 315 332 350 396 397 398 399 400 401 402 403 404 405 407 417 418 419 424 443 444 449 450 453 454 456 457 459 460 461 464 465 473","qhb":"12 19 20 25 26 41 42 44 45 65 84 85 97 111 112 118 119 123 129 130 154 165 166 178 185 186 190 194 195 198 202 203 207 208 212 214 215 217 221 224 229 232 255 256 257 267 272 274 275 307 308 315 316 317 322 323 332 350 358 369 396 397 398 399 400 401 402 403 404 405 407 415 417 418 419 424 443 444 445 449 453 454 457 459 460 461 464 473","qhf":"3 12 19 20 25 26 41 42 44 45 64 65 84 85 97 111 112 118 119 123 129 130 165 166 178 185 186 190 194 195 198 202 207 208 212 214 215 217 221 224 229 255 256 257 267 269 272 274 275 307 308 315 316 317 332 350 369 396 397 398 399 400 401 402 403 404 405 407 417 418 419 424 443 444 449 450 453 454 456 457 459 460 461 464 465 473","qpb":"12 19 20 25 26 41 42 44 45 65 84 85 97 111 112 118 119 123 129 130 154 165 166 178 185 186 190 194 195 198 202 203 207 208 212 214 215 217 221 224 229 232 255 256 257 267 272 274 275 307 308 315 316 317 322 323 332 350 358 369 396 397 398 399 400 401 402 403 404 405 407 415 417 418 419 424 443 444 445 449 453 454 457 459 460 461 464 473","qpf":"3 12 19 20 25 26 41 42 44 45 64 65 84 85 97 111 112 118 119 123 129 130 154 166 178 185 186 190 194 195 198 203 212 215 217 221 224 229 232 255 256 257 267 269 272 274 275 307 308 315 316 317 332 350 369 396 397 398 399 400 401 402 403 404 405 407 417 418 419 424 443 444 449 450 453 454 456 457 459 460 461 464 465 473"};
+const HS={};const hold0=(ak,pt,id)=>(HS[ak+pt]||(HS[ak+pt]=new Set((HOLD0[ak+pt]||'').split(' ')))).has(String(id));
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=(u,a,b)=>{let c=~0;for(let i=a;i<b;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(~c)>>>0};
+function pauseAnim(buf,first){try{const u=new Uint8Array(buf.slice(0));
+  if(u[0]===71&&u[1]===73&&u[2]===70){/* GIF */let p=13,last=-1,g0=-1,fr=0;if(u[10]&128)p+=3*(1<<((u[10]&7)+1));
+    const skip=()=>{while(p<u.length&&u[p])p+=u[p]+1;p++};
+    while(p<u.length){const b=u[p];if(b===0x21){if(u[p+1]===0xF9&&u[p+2]===4){last=p;if(!fr)g0=p}p+=2;skip()}else if(b===0x2C){fr++;const f=u[p+9];p+=10;if(f&128)p+=3*(1<<((f&7)+1));p++;skip()}else break}
+    if(first&&g0>=0)last=g0;if(fr>1&&last>=0){const d=u[last+4]|u[last+5]<<8,nd=Math.min(65535,Math.max(d||10,ANIM_PAUSE*100));u[last+4]=nd&255;u[last+5]=nd>>8}return u.buffer}
+  if(u[0]===137&&u[1]===80){/* APNG */const dv=new DataView(u.buffer);let p=8,nf=0,last=-1;
+    while(p+8<=u.length){const L=dv.getUint32(p),t=String.fromCharCode(u[p+4],u[p+5],u[p+6],u[p+7]);if(t==='acTL')nf=dv.getUint32(p+8);if(t==='fcTL'&&!(first&&last>=0))last=p;if(t==='IEND')break;p+=12+L}
+    if(nf>1&&last>=0){const q=last+8,dn=dv.getUint16(q+20),dd=dv.getUint16(q+22)||100,nd=Math.min(65535,Math.max(Math.round(dn/dd*100),ANIM_PAUSE*100));dv.setUint16(q+20,nd);dv.setUint16(q+22,100);dv.setUint32(q+26,crc32(u,last+4,q+26))}return u.buffer}
+  return buf}catch(e){return buf}}
 function hydrate(){document.querySelectorAll('.hsp img[data-an]').forEach(async im=>{if(im.dataset.done)return;im.dataset.done=1;
   try{const id=im.dataset.an,ak=im.dataset.ak,[T,px,sc]=ANS[ak],e=T[id],fr=(FRT[ak]||{})[id];if(!e&&!fr)return;
-    const blob=(key,buf,mime)=>BLB[key]||(BLB[key]=URL.createObjectURL(new Blob([buf],{type:mime})));
+    const blob=(key,buf,mime,pt)=>BLB[key]||(BLB[key]=URL.createObjectURL(new Blob([pauseAnim(buf,hold0(ak,pt,id))],{type:mime})));
     const mt=b=>new Uint8Array(b,0,1)[0]===137?'image/png':'image/gif';
     const pf=n=>px==='p'?n.slice(1):n; /* les lots de 5e génération s'appellent p/0.gif…p/19.gif (sans préfixe) */
     const grow=i=>{if(sc!==1)i.onload=()=>{i.style.width=Math.round(i.naturalWidth*sc)+'px';i.style.height='auto'}};
-    if(fr){const buf=await getPart(fr[0],'png',fr[1],fr[2]);im.removeAttribute('style');im.className='fr an';grow(im);im.src=blob(fr[0]+id+ak,buf,mt(buf))}
-    else if(!(e.length>3&&e[2]===0)){const pn=px+e[0],buf=await getPart(pf(pn),'gif',e[1],e[2]);im.removeAttribute('style');im.className='fr an';grow(im);im.src=blob(pn+id+'f',buf,'image/gif')}
+    if(fr){const buf=await getPart(fr[0],'png',fr[1],fr[2]);im.removeAttribute('style');im.className='fr an';grow(im);im.src=blob(fr[0]+id+ak,buf,mt(buf),'f')}
+    else if(!(e.length>3&&e[2]===0)){const pn=px+e[0],buf=await getPart(pf(pn),'gif',e[1],e[2]);im.removeAttribute('style');im.className='fr an';grow(im);im.src=blob(pn+id+'f',buf,'image/gif','f')}
     const br=(BRT[ak]||{})[id];
-    if(br){const buf=await getPart(br[0],'png',br[1],br[2]),b=document.createElement('img');b.className='bk an';b.alt='';grow(b);b.src=blob(br[0]+id+ak+'b',buf,mt(buf));im.parentNode.querySelectorAll('.bk.st').forEach(x=>x.remove());im.parentNode.appendChild(b);im.parentNode.title='Survole pour voir de dos'}
-    else if(e&&e.length>3){const pn=px+e[0],buf=await getPart(pf(pn),'gif',e[3],e[4]),b=document.createElement('img');b.className='bk an';b.alt='';grow(b);b.src=blob(pn+id+'b',buf,px!=='p'&&px!=='pf'&&px[0]!=='q'?'image/png':'image/gif');im.parentNode.querySelectorAll('.bk.st').forEach(x=>x.remove());im.parentNode.appendChild(b);im.parentNode.title='Survole pour voir de dos'}}catch(x){}
+    if(br){const buf=await getPart(br[0],'png',br[1],br[2]),b=document.createElement('img');b.className='bk an';b.alt='';grow(b);b.src=blob(br[0]+id+ak+'b',buf,mt(buf),'b');im.parentNode.querySelectorAll('.bk.st').forEach(x=>x.remove());im.parentNode.appendChild(b);im.parentNode.title='Survole pour voir de dos'}
+    else if(e&&e.length>3){const pn=px+e[0],buf=await getPart(pf(pn),'gif',e[3],e[4]),b=document.createElement('img');b.className='bk an';b.alt='';grow(b);b.src=blob(pn+id+'b',buf,px!=='p'&&px!=='pf'&&px[0]!=='q'?'image/png':'image/gif','b');im.parentNode.querySelectorAll('.bk.st').forEach(x=>x.remove());im.parentNode.appendChild(b);im.parentNode.title='Survole pour voir de dos'}}catch(x){}
     /* Dos fixe de secours (atlas k/) : chargé seulement si le dos animé n'a pas pu s'afficher. */
     if(im.parentNode)im.parentNode.querySelectorAll('.bk.st img[data-src]').forEach(k=>{k.src=k.dataset.src;k.removeAttribute('data-src')})})}
 function hsp(id,game,fm){
