@@ -229,6 +229,12 @@ h2,.huhd h2,.dh h2,.spb h2{font-size:40px}
 @media (max-width:520px){h1{font-size:40px}h2,.huhd h2,.dh h2,.spb h2{font-size:30px}}
 </style>
 <style>h1 a#home{color:inherit;text-decoration:none;cursor:pointer}h1 a#home:hover{opacity:.85}h1 a#home:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}</style>
+<style>
+.sh2{font-family:var(--font-titre);font-size:20px;font-weight:400;letter-spacing:.02em;text-transform:none;color:var(--ink);margin:0 0 12px;line-height:1}
+.hbtn .hgo{display:inline-flex;align-items:center;gap:7px}
+.mqgo{display:block;margin:6px auto 2px;padding:5px 14px;font-size:13px;font-weight:600;background:var(--glow);border-color:var(--glow);color:#2a2000}
+.mqgo:hover{filter:brightness(1.05)}
+</style>
 </head>
 <body>
 <header>
@@ -237,7 +243,7 @@ h2,.huhd h2,.dh h2,.spb h2{font-size:40px}
       <h1><a href="./" id="home" title="Revenir à l’accueil">ShinyDex</a></h1>
       <div class="prog"><span class="count"><b id="c1">0</b> / 649 espèces shiny</span><div class="bar"><i id="pb"></i></div></div>
     </div>
-    <div class="hr"><div class="hbtn"><button class="btn" id="stb">Mes statistiques</button><button class="btn" id="ib">Importer un .sav</button>
+    <div class="hr"><div class="hbtn"><button class="btn pri hgo" data-act="hnew" title="Lancer une nouvelle shasse : compteur de rencontres, chrono et probabilités"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Démarrer une shasse</button><button class="btn" id="stb">Mes statistiques</button><button class="btn" id="ib">Importer un .sav</button>
     <button class="btn" id="sb">Sauvegardes</button>
     <button class="btn" id="bk">Exporter / restaurer</button>
     <button class="btn del" id="rb">Tout réinitialiser</button></div></div>
@@ -835,7 +841,7 @@ function render(){
     const owned=Object.keys(IX).filter(k=>IX[k].length).length;
     const chips=DXG.map(([id,lab])=>{const l=DXL[id],have=l.filter(i=>(IX[i]||[]).length).length;return `<button class="chip" data-mg="${id}" aria-pressed="${MQG===id}" title="Espèces du Pokédex régional de ces jeux que tu as déjà en shiny (capturées dans n’importe quel jeu)">${lab} · ${have}/${l.length}</button>`}).join('');
     el.className='';
-    el.innerHTML=`<p class="mqh"><b>${649-owned}</b> espèce${649-owned>1?'s':''} à shasser sur 649${items.length!==649-owned?` · <b>${items.length}</b> affichée${items.length>1?'s':''}`:''}.</p><div class="mqg"><button class="chip" data-mg="0" aria-pressed="${!MQG}">Tous les jeux</button>${chips}</div><p class="hint">Choisis un jeu pour voir ce qu’il te reste à shasser dedans. La disponibilité vient du Pokédex régional de chaque jeu : elle ne compte ni les échanges, ni les événements, ni le Pokédex national débloqué après l’histoire.</p>${items.length?`<div class="grid">${items.map(it=>card(it.p,null,0,0,`<div class="av" title="Présent dans le Pokédex régional de : ${esc(DXG.filter(d=>DXS[d[0]].has(it.p[0])).map(d=>d[1]).join(', ')||'aucun jeu')}">${esc(DXG.filter(d=>DXS[d[0]].has(it.p[0])).map(d=>d[2]).join(' · ')||'Échange / événement')}</div>`)).join('')}</div>`:'<p class="empty">Plus rien à shasser ici : bravo !</p>'}`;
+    el.innerHTML=`<p class="mqh"><b>${649-owned}</b> espèce${649-owned>1?'s':''} à shasser sur 649${items.length!==649-owned?` · <b>${items.length}</b> affichée${items.length>1?'s':''}`:''}.</p><div class="mqg"><button class="chip" data-mg="0" aria-pressed="${!MQG}">Tous les jeux</button>${chips}</div><p class="hint">Choisis un jeu pour voir ce qu’il te reste à shasser dedans. La disponibilité vient du Pokédex régional de chaque jeu : elle ne compte ni les échanges, ni les événements, ni le Pokédex national débloqué après l’histoire.</p>${items.length?`<div class="grid">${items.map(it=>card(it.p,null,0,0,`<button class="btn sm mqgo" data-act="hstart" data-sp="${it.p[0]}" title="Démarrer une shasse de ${esc(it.p[1])}">Shasser</button><div class="av" title="Présent dans le Pokédex régional de : ${esc(DXG.filter(d=>DXS[d[0]].has(it.p[0])).map(d=>d[1]).join(', ')||'aucun jeu')}">${esc(DXG.filter(d=>DXS[d[0]].has(it.p[0])).map(d=>d[2]).join(' · ')||'Échange / événement')}</div>`)).join('')}</div>`:'<p class="empty">Plus rien à shasser ici : bravo !</p>'}`;
     rs.textContent='';return}
   const out=[];
   if(view==='vit'){let es=[];items.forEach(it=>[...it.L].sort((x,y)=>(x.dt||'')<(y.dt||'')?-1:1).forEach(e=>es.push({p:it.p,e})));
@@ -1111,7 +1117,8 @@ document.addEventListener('click',ev=>{
     if(a0==='hfound'){const G=hG(h);if(G.length>1)return openFoundPick(h);if(h.run){h.ms=hTime(h);h.run=0;saveHU()}HUF=h.id;cur=h.sp;openDex(h.sp);return openForm({game:G[0],enc:String(h.n||0),hm:h.hm||'',dt:nowLocal(),fm:h.fm||''},h.sp)}
     if(!a0)return}
    if(a0==='hfg'){const h2=HU.find(x=>x.id===t.dataset.hid),g=t.dataset.hg;if(!h2)return;$('#dlg2').close();if(h2.run){h2.ms=hTime(h2);h2.run=0;saveHU()}HUF=h2.id;cur=h2.sp;openDex(h2.sp);return openForm({game:g,enc:String(h2.n||0),hm:h2.hm||'',dt:nowLocal(),fm:h2.fm||''},h2.sp)}
-   if(a0==='hnew')return openHunt($('#dlg').open&&cur?{sp:cur}:{})}
+   if(a0==='hnew')return openHunt($('#dlg').open&&cur?{sp:cur}:{});
+   if(a0==='hstart'){const sp=+t.dataset.sp,ex=HU.find(x=>x.sp===sp);if(ex){view='hu';render();huSel(ex.id);return toast('Tu shasses déjà ce Pokémon : la voici dans « En cours ».')}return openHunt({sp})}}
   if(t.id==='stb')return openStats();
   if(t.dataset.st){ST.tab=t.dataset.st;return renderStats()}
   if(t.id==='fb'){fpOpen=!fpOpen;return render()}
