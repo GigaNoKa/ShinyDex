@@ -987,7 +987,7 @@ async function shareVit(){
   c.fillStyle='#efeaff';c.font=`500 32px ${FF}`;c.fillText(`${all.length} espèce${all.length>1?'s':''} shiny · ${V.length} capture${V.length>1?'s':''}`,W/2,156);
   c.imageSmoothingEnabled=false;const sz=cell*0.78;
   for(let i=0;i<n;i++){const x=pad+(i%cols)*cell,y=top+Math.floor(i/cols)*(cell+14),it=list[i];
-    const rg=c.createRadialGradient(x+cell/2,y+sz/2+4,4,x+cell/2,y+sz/2+4,cell*.5);rg.addColorStop(0,'rgba(255,210,74,.22)');rg.addColorStop(1,'rgba(255,210,74,0)');c.fillStyle=rg;c.fillRect(x,y,cell,cell);
+    {const gx=x+cell/2,gy=y+2+sz/2,gr=sz*.48,rg=c.createRadialGradient(gx,gy,4,gx,gy,gr);rg.addColorStop(0,'rgba(255,210,74,.22)');rg.addColorStop(1,'rgba(255,210,74,0)');c.fillStyle=rg;c.beginPath();c.arc(gx,gy,gr,0,7);c.fill()}
     await drawSpr(c,it.sp,it.e.game,fmOf(it.e,it.sp),x+(cell-sz)/2,y+2,sz,it.e.sex);
     c.fillStyle='#efeaff';c.textAlign='center';const lab=it.e.nick||P[it.sp-1][1];fitTxt(c,lab,cell-12,cell>200?26:20,600);c.fillText(lab,x+cell/2,y+sz+(cell>200?38:30))}
   if(all.length>n){c.fillStyle='#9a95c9';c.font=`500 26px ${FF}`;c.fillText(`+ ${all.length-n} autres`,W/2,H-34)}
