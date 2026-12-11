@@ -1343,9 +1343,9 @@ function dtStop(msg){const was=DET.on;dtTicker(0);if(DET.st)DET.st.getTracks().f
   if(DET.pip){try{DET.pip.close()}catch(e){}DET.pip=null}if(was&&view==='hu')render();if(DET.ui)dtDlg();if(msg)toast(msg)}
 async function dtStream(src,id){if(DET.st)DET.st.getTracks().forEach(t=>t.stop());DET.st=null;
   const md=navigator.mediaDevices;if(!md)throw new Error('nomd');
-  const st=src==='scr'?await md.getDisplayMedia({video:{frameRate:{ideal:30}},audio:false}):await md.getUserMedia({audio:false,video:Object.assign({width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},id?{deviceId:{exact:id}}:{})});
+  const st=src==='scr'?await md.getDisplayMedia({video:{frameRate:{ideal:10,max:12},width:{max:1280},height:{max:1280}},audio:false}):await md.getUserMedia({audio:false,video:Object.assign({width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},id?{deviceId:{exact:id}}:{})});
   const v=DET.v||(DET.v=document.createElement('video'));v.muted=true;v.playsInline=true;v.srcObject=st;DET.st=st;DET.src=src;DET.prev=null;DET.stw=[];
-  const tr=st.getVideoTracks()[0];DET.dev=src==='cam'&&tr?tr.label:'';if(tr)tr.addEventListener('ended',()=>{if(DET.st===st)dtStop(DET.on?'La vidéo a été coupée : détection arrêtée.':'')});
+  const tr=st.getVideoTracks()[0];if(tr&&src==='scr')try{await tr.applyConstraints({frameRate:{max:12}})}catch(e){}DET.dev=src==='cam'&&tr?tr.label:'';if(tr)tr.addEventListener('ended',()=>{if(DET.st===st)dtStop(DET.on?'La vidéo a été coupée : détection arrêtée.':'')});
   try{await v.play()}catch(e){}dtTicker(1)}
 async function dtSrc(src,id){try{await dtStream(src,id);
     if(src==='cam'&&!id){const L=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');const p=DP[DET.h];const want=p&&p.src==='cam'&&p.dev&&L.find(d=>d.label===p.dev&&d.label!==DET.dev);if(want)await dtStream('cam',want.deviceId);DET.devs=L}
