@@ -1756,9 +1756,9 @@ history.replaceState(Object.assign(navCur(),{base:1}),'');NAV.ready=1;
  addEventListener('scroll',chk,{passive:true});new ResizeObserver(set).observe(h);set();chk()})();
 </script>
 <script>
-/* Pied de page toujours en bas de l'écran (même quand la page est courte) */
+/* Pied de page toujours en bas de l'écran (même quand la page est courte), et au niveau du bas du panneau de gauche s'il est plus haut que le contenu */
 (function(){const f=document.querySelector('footer.cred');if(!f)return;let q=0;
-  const fit=()=>{q=0;f.style.marginTop='';const free=innerHeight-document.body.scrollHeight;if(free>0)f.style.marginTop=(parseFloat(getComputedStyle(f).marginTop)+free)+'px'};
+  const fit=()=>{q=0;f.style.marginTop='';const m=f.parentElement,free=Math.max(innerHeight,document.body.scrollHeight)-Math.ceil(m.getBoundingClientRect().bottom+scrollY);if(free>0)f.style.marginTop=(parseFloat(getComputedStyle(f).marginTop)+free)+'px'};
   const go=()=>{if(!q)q=requestAnimationFrame(fit)};addEventListener('resize',go);if(window.ResizeObserver){const ro=new ResizeObserver(go);[document.querySelector('#g'),document.querySelector('.side'),document.querySelector('header'),document.querySelector('#sp')].forEach(x=>x&&ro.observe(x))}go()})();
 </script>
 </body>
