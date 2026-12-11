@@ -256,6 +256,9 @@ body.hsc header .prog{display:none}
 .hgg .hgc img{height:40px;width:44px;object-fit:contain}
 :root[data-theme="dark"] .hgc img,:root[data-theme="dark"] .hfp img{filter:drop-shadow(0 0 4px rgba(255,255,255,.32)) drop-shadow(0 0 1px rgba(255,255,255,.4))}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hgc img,:root:not([data-theme="light"]) .hfp img{filter:drop-shadow(0 0 4px rgba(255,255,255,.32)) drop-shadow(0 0 1px rgba(255,255,255,.4))}}
 .hgg .hgc span{white-space:nowrap}
+.svt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.svt .chip{font-size:15px;padding:9px 18px}
+@media (min-width:1000px){body.onstats #sp{display:grid;max-width:none;grid-template-columns:minmax(max-content,1fr) minmax(0,1100px) minmax(0,1fr);column-gap:24px;padding:18px 28px 60px;align-items:start}body.onstats #sp>*{grid-column:2}body.onstats #sp>.spbk{grid-column:1;grid-row:1;justify-self:start;margin-top:4px}}
+@media (max-width:999px){.spbk{margin-bottom:12px}}
 #mqw{grid-column:1/-1;flex:1 1 100%}
 .mqt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.mqt .chip{font-size:15px;padding:9px 18px}.mqs{font-size:17px;font-weight:800;margin:22px 0 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.mqs span{font-size:13px;font-weight:500;color:var(--mut)}
 @media (max-width:520px){.hgg{gap:8px}.hgg .hgc{padding:12px 9px 10px;font-size:13px}.hgg .hgc img{height:36px}}
@@ -268,9 +271,8 @@ body.hsc header .prog{display:none}
       <h1><a href="./" id="home" title="Revenir à l’accueil">ShinyDex</a></h1>
       <div class="prog"><span class="count"><b id="c1">0</b> / 649 espèces shiny</span><div class="bar"><i id="pb"></i></div></div>
     </div>
-    <div class="hr"><div class="hbtn"><button class="btn pri hgo" data-act="hnew" title="Lancer une nouvelle shasse : compteur de rencontres, chrono et probabilités"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Démarrer une shasse</button><button class="btn" id="stb">Mes statistiques</button><button class="btn" id="ib">Importer un .sav</button>
+    <div class="hr"><div class="hbtn"><button class="btn pri hgo" data-act="hnew" title="Lancer une nouvelle shasse : compteur de rencontres, chrono et probabilités"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Démarrer une shasse</button><button class="btn" id="stb">Mes statistiques</button><button class="btn" data-act="sharevit" title="Fabriquer une image de tes shiny à partager">Image de ma vitrine</button><button class="btn" id="ib">Importer un .sav</button>
     <button class="btn" id="sb">Sauvegardes</button>
-    <button class="btn" id="bk">Exporter / restaurer</button>
     <button class="btn del" id="rb">Tout réinitialiser</button></div></div>
   </div>
   <div class="rem" id="bkr" hidden></div>
@@ -295,7 +297,7 @@ body.hsc header .prog{display:none}
       </select></label></div>
       <button class="chip" id="fb" aria-pressed="false" style="margin-top:10px">Filtres</button>
       <div id="fp" hidden></div>
-      <div class="sact"><button class="chip" id="fx" hidden>✕ Tout effacer</button><button class="btn" id="shv" data-act="sharevit" hidden style="padding:6px 12px">Image de la vitrine</button></div>
+      <div class="sact"><button class="chip" id="fx" hidden>✕ Tout effacer</button></div>
     </div>
   </div>
 </aside>
@@ -799,7 +801,7 @@ const LB='shinydex-lastbk';
 let ST={game:'',gen:0,tab:'sum'};
 function renderStats(){
   const gs=GAMES.filter(g=>[...ORG.keys()].some(e=>e.game===g));
-  $('#sp').innerHTML=`<div class="spb"><button class="btn" data-act="stback">‹ Retour au Pokédex</button><h2>Mes statistiques</h2><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-st="sum" aria-pressed="${ST.tab==='sum'}">Résumé</button><button class="chip" data-st="tl" aria-pressed="${ST.tab==='tl'}">Frise chronologique</button></span></div><div class="spf"><span class="lb">Afficher :</span><select data-sf="game" aria-label="Jeu"><option value="">Tous les jeux</option>${gs.map(g=>`<option${ST.game===g?' selected':''}>${esc(g)}</option>`).join('')}</select><select data-sf="gen" aria-label="Génération"><option value="0">Toutes les générations</option>${GEN.map((g,i)=>`<option value="${i+1}"${ST.gen===i+1?' selected':''}>${g[2]}</option>`).join('')}</select></div><div id="spc" class="${ST.tab==='sum'?'stp':''}">${ST.tab==='sum'?statsHTML():timelineHTML()}</div>`}
+  $('#sp').innerHTML=`<button class="btn spbk" data-act="stback">‹ Retour au Pokédex</button><div class="spb"><h2>Mes statistiques</h2><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-st="sum" aria-pressed="${ST.tab==='sum'}">Résumé</button><button class="chip" data-st="tl" aria-pressed="${ST.tab==='tl'}">Frise chronologique</button></span></div><div class="spf"><span class="lb">Afficher :</span><select data-sf="game" aria-label="Jeu"><option value="">Tous les jeux</option>${gs.map(g=>`<option${ST.game===g?' selected':''}>${esc(g)}</option>`).join('')}</select><select data-sf="gen" aria-label="Génération"><option value="0">Toutes les générations</option>${GEN.map((g,i)=>`<option value="${i+1}"${ST.gen===i+1?' selected':''}>${g[2]}</option>`).join('')}</select></div><div id="spc" class="${ST.tab==='sum'?'stp':''}">${ST.tab==='sum'?statsHTML():timelineHTML()}</div>`}
 function openStats(){document.body.classList.add('onstats');renderStats();window.scrollTo(0,0)}
 const clearF=()=>{FIL={game:'',ball:'',hm:'',nat:'',sex:'',st:'',chk:'',miss:''};SORT='num';q='';$('#q').value='';render()};
 function head(){
@@ -810,7 +812,7 @@ function head(){
   const n=Object.keys(IX).filter(k=>IX[k].length).length;
   $('#modes').innerHTML=MODES.map(m=>`<button class="chip" data-m="${m[0]}" aria-pressed="${mode===m[0]}">${m[1]}</button>`).join(' ');$('#mh').textContent=MODES.find(m=>m[0]===mode)[2];
   $('#c1').textContent=n;$('#pb').style.width=(n/649*100)+'%';
-  {const nf=Object.values(FIL).filter(Boolean).length;$('#fr2').hidden=view==='mq';$('#shv').hidden=view!=='vit';$('#fb').innerHTML='Filtres'+(nf?`<span class="fbadge">${nf}</span>`:'');$('#fb').setAttribute('aria-pressed',fpOpen);$('#fx').hidden=!(nf||SORT!=='num'||q);$('#so').value=SORT;
+  {const nf=Object.values(FIL).filter(Boolean).length;$('#fr2').hidden=view==='mq';$('#fb').innerHTML='Filtres'+(nf?`<span class="fbadge">${nf}</span>`:'');$('#fb').setAttribute('aria-pressed',fpOpen);$('#fx').hidden=!(nf||SORT!=='num'||q);$('#so').value=SORT;
    const fp=$('#fp');fp.hidden=(!fpOpen&&!matchMedia('(min-width:1000px)').matches)||view==='mq';if(!fp.hidden)fp.innerHTML=fpHTML();
    document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));document.body.classList.toggle('onhu',view==='hu');$('#q').placeholder=view==='mq'?'Nom ou numéro':'Nom, numéro, surnom, lieu, jeu'}
   $('#gens').innerHTML=`<option value="0">Toutes</option>${GEN.map((g,i)=>`<option value="${i+1}"${gen===i+1?' selected':''} title="n°${g[0]} à ${g[1]}">${g[2]} · ${g[0]}–${g[1]}</option>`).join('')}`;
@@ -945,7 +947,7 @@ function statsHTML(){
   <div class="pn2"><div class="pn"><h3>Captures par jeu</h3>${hbars(cnt(x=>x.e.game))}</div><div class="pn"><h3>Captures par méthode de shasse</h3>${hbars(cnt(x=>x.e.hm))}</div></div>
   <div class="pn"><h3>Rencontres</h3><p class="hint">Calculé uniquement sur les captures dont le nombre de rencontres est renseigné : ${E.length} sur ${n}.</p>${E.length?`<h4 style="margin:6px 0 6px;font-size:13px">Par méthode de shasse</h4>${tbl(grp(x=>x.e.hm),'Méthode')}<h4 style="margin:16px 0 6px;font-size:13px">Par jeu</h4>${tbl(grp(x=>x.e.game),'Jeu')}`:'<p class="hint" style="margin:0">Renseigne le nombre de rencontres de tes captures pour voir ces statistiques.</p>'}</div>
   ${E.length?`<div class="pn2"><div class="pn"><h3>Les plus longues shasses</h3>${recs(best)}</div><div class="pn"><h3>Les plus gros coups de chance</h3>${recs(luck)}</div></div>`:''}
-  <div class="pn"><h3>Complétude de tes données</h3><p class="hint" style="margin:0 0 10px">${need.length?`${need.length} capture${need.length>1?'s n’ont':' n’a'} pas de date ou pas de nombre de rencontres.`:'Toutes tes captures ont une date et un nombre de rencontres.'}</p><div class="row" style="gap:10px">${need.length?`<button class="btn pri" data-act="finall">Compléter les infos (${need.length}) ›</button>`:''}<button class="btn" data-act="sharevit">Image de la vitrine</button></div></div>`}
+  <div class="pn"><h3>Complétude de tes données</h3><p class="hint" style="margin:0 0 10px">${need.length?`${need.length} capture${need.length>1?'s n’ont':' n’a'} pas de date ou pas de nombre de rencontres.`:'Toutes tes captures ont une date et un nombre de rencontres.'}</p><div class="row" style="gap:10px">${need.length?`<button class="btn pri" data-act="finall">Compléter les infos (${need.length}) ›</button>`:''}</div></div>`}
 function timelineHTML(){
   const V=visEnts(ST);if(!V.length)return '<p class="empty">Aucune capture à afficher'+((ST.game||ST.gen)?' avec ce filtre.':' pour l’instant.')+'</p>';
   const D=V.filter(x=>/^\d{4}-\d{2}-\d{2}/.test(x.e.dt||'')).sort((a,b)=>a.e.dt<b.e.dt?-1:a.e.dt>b.e.dt?1:0);if(TLD)D.reverse();
@@ -1132,11 +1134,11 @@ function openReset(){
   $('#dlg').classList.add('under');d.showModal()}
 function openSaves(){
   const d=$('#dlg');
-  d.innerHTML=`<div class="dh"><h2>Mes sauvegardes</h2><button class="btn" style="margin-left:auto" data-act="close">Fermer</button></div><div class="db"><p style="margin-top:0" class="hint">Une sauvegarde est reconnue grâce à son jeu, au nom du dresseur et à son ID (TID/SID) : réimporter le même fichier .sav la retrouve automatiquement. Tu peux aussi en créer à la main pour les captures saisies sans fichier.</p>${SV.length?SV.map(s=>`<div class="svc"><input class="svn" data-svn="${s.id}" value="${esc(s.name)}" aria-label="Nom de la sauvegarde" maxlength="40"><div class="svm">${esc(s.game||'')}${s.ot?` · Dresseur <b>${esc(s.ot)}</b> · ID ${s.tid} / ${s.sid}`:''}<br>${svCount(s.id)} capture${svCount(s.id)>1?'s':''}${s.imports?` · importée ${s.imports} fois · dernier import le ${fmtD(s.last)}`:' · saisie manuelle'}</div><div class="act" style="margin-top:10px;padding-top:0;border:0"><button class="btn" data-act="svview" data-id="${s.id}">Voir ses captures</button><button class="btn del" data-act="svdel" data-id="${s.id}">Supprimer</button></div></div>`).join(''):'<p class="empty" style="padding:20px 0">Aucune sauvegarde pour l’instant. Importe un fichier .sav ou crée-en une ci-dessous.</p>'}<h3>Ajouter une sauvegarde à la main</h3><div class="row" style="flex-wrap:wrap"><input id="svn2" placeholder="Nom (ex. Platine – partie 2)" maxlength="40"><select id="svg">${GAMES.map(g=>`<option>${esc(g)}</option>`).join('')}</select><button class="btn pri" data-act="svadd">Ajouter</button></div></div>`;
+  d.innerHTML=`<div class="dh"><h2>Sauvegardes</h2><button class="btn" style="margin-left:auto" data-act="close">Fermer</button></div><div class="db"><div class="svt"><button class="chip" data-act="svtab" data-t="bk" aria-pressed="false">Exporter / restaurer</button><button class="chip" data-act="svtab" data-t="sv" aria-pressed="true">Sauvegardes de jeu${SV.length?' ('+SV.length+')':''}</button></div><p style="margin-top:0" class="hint">Les parties de tes jeux, retrouvées dans tes fichiers .sav ou créées à la main. Une sauvegarde est reconnue grâce à son jeu, au nom du dresseur et à son ID (TID/SID) : réimporter le même fichier .sav la retrouve automatiquement. Tu peux aussi en créer à la main pour les captures saisies sans fichier.</p>${SV.length?SV.map(s=>`<div class="svc"><input class="svn" data-svn="${s.id}" value="${esc(s.name)}" aria-label="Nom de la sauvegarde" maxlength="40"><div class="svm">${esc(s.game||'')}${s.ot?` · Dresseur <b>${esc(s.ot)}</b> · ID ${s.tid} / ${s.sid}`:''}<br>${svCount(s.id)} capture${svCount(s.id)>1?'s':''}${s.imports?` · importée ${s.imports} fois · dernier import le ${fmtD(s.last)}`:' · saisie manuelle'}</div><div class="act" style="margin-top:10px;padding-top:0;border:0"><button class="btn" data-act="svview" data-id="${s.id}">Voir ses captures</button><button class="btn del" data-act="svdel" data-id="${s.id}">Supprimer</button></div></div>`).join(''):'<p class="empty" style="padding:20px 0">Aucune sauvegarde pour l’instant. Importe un fichier .sav ou crée-en une ci-dessous.</p>'}<h3>Ajouter une sauvegarde à la main</h3><div class="row" style="flex-wrap:wrap"><input id="svn2" placeholder="Nom (ex. Platine – partie 2)" maxlength="40"><select id="svg">${GAMES.map(g=>`<option>${esc(g)}</option>`).join('')}</select><button class="btn pri" data-act="svadd">Ajouter</button></div></div>`;
   d.showModal()}
 function backup(){
   const d=$('#dlg');
-  d.innerHTML=`<div class="dh"><h2>Exporter / restaurer</h2><button class="btn" style="margin-left:auto" data-act="close">Fermer</button></div><div class="db"><p style="margin-top:0">Tes données sont enregistrées dans ce navigateur. Télécharge régulièrement un fichier .json et range-le où tu veux (ordinateur, cloud, clé USB) : c’est ta vraie sauvegarde, indépendante de ce site. Pour les transférer sur un autre appareil, importe ce fichier là-bas.</p><textarea id="ta" readonly>${esc(JSON.stringify({...S,...(SV.length?{_sv:SV}:{}),...(HU.length?{_hu:HU}:{})}))}</textarea><div class="row"><button class="btn pri" data-act="dl">Télécharger un fichier .json</button><button class="btn" data-act="copy">Copier le texte</button></div><h3>Restaurer</h3><p class="hint" style="margin:0 0 6px">Depuis un fichier .json exporté :</p><input type="file" id="bf" accept=".json,application/json" aria-label="Fichier de sauvegarde .json"><p class="hint" style="margin:10px 0 6px">Ou depuis le texte copié :</p><textarea id="tb" placeholder="Colle ici une sauvegarde"></textarea><div class="row"><button class="btn" data-act="imp">Importer (remplace tout)</button></div><div class="msg" id="m"></div></div>`;
+  d.innerHTML=`<div class="dh"><h2>Sauvegardes</h2><button class="btn" style="margin-left:auto" data-act="close">Fermer</button></div><div class="db"><div class="svt"><button class="chip" data-act="svtab" data-t="bk" aria-pressed="true">Exporter / restaurer</button><button class="chip" data-act="svtab" data-t="sv" aria-pressed="false">Sauvegardes de jeu${SV.length?' ('+SV.length+')':''}</button></div><p style="margin-top:0">Tes données sont enregistrées dans ce navigateur. Télécharge régulièrement un fichier .json et range-le où tu veux (ordinateur, cloud, clé USB) : c’est ta vraie sauvegarde, indépendante de ce site. Pour les transférer sur un autre appareil, importe ce fichier là-bas.</p><textarea id="ta" readonly>${esc(JSON.stringify({...S,...(SV.length?{_sv:SV}:{}),...(HU.length?{_hu:HU}:{})}))}</textarea><div class="row"><button class="btn pri" data-act="dl">Télécharger un fichier .json</button><button class="btn" data-act="copy">Copier le texte</button></div><h3>Restaurer</h3><p class="hint" style="margin:0 0 6px">Depuis un fichier .json exporté :</p><input type="file" id="bf" accept=".json,application/json" aria-label="Fichier de sauvegarde .json"><p class="hint" style="margin:10px 0 6px">Ou depuis le texte copié :</p><textarea id="tb" placeholder="Colle ici une sauvegarde"></textarea><div class="row"><button class="btn" data-act="imp">Importer (remplace tout)</button></div><div class="msg" id="m"></div></div>`;
   d.showModal();
 }
 const ftSet=o=>{const h=$('#ft'),f=$('#f');if(!h||!f)return;h.setAttribute('aria-expanded',o);f.hidden=!o;if(o)f.scrollIntoView({block:'nearest',behavior:'smooth'})};
@@ -1163,9 +1165,10 @@ document.addEventListener('click',ev=>{
   if(t.dataset.mg!==undefined){MQG=+t.dataset.mg;return render()}if(t.dataset.mqn!==undefined){MQN=+t.dataset.mqn;return render()}
   if(t.classList.contains('tli')){const[,e]=findE(t.dataset.eid);if(e){cur=0;openDex(where(e))}return}
   if(t.id==='bk')return backup();
+  if(t.dataset.act==='svtab')return t.dataset.t==='sv'?openSaves():backup();
   if(t.id==='rb')return openReset();
   if(t.id==='ib')return openImport();
-  if(t.id==='sb')return openSaves();
+  if(t.id==='sb')return backup();
   if(t.dataset.m){mode=t.dataset.m;try{localStorage.setItem(MK,mode)}catch(e){}return render()}
   if(t.dataset.evo)return openDex(+t.dataset.evo);
   if(t.dataset.fmk!==undefined)return openForm({fm:t.dataset.fmk},cur);
