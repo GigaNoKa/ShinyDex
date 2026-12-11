@@ -826,7 +826,7 @@ async function savDrop(svId){for(const x of await IDB.all('sav'))if(x.sv===svId)
 
 /* ===== Google Drive : copie automatique des données dans le dossier caché de l'appli =====
    GCID = identifiant client OAuth (public), voir tools/google-drive/README.md. Vide = Drive désactivé. */
-const GCID='';
+const GCID='160005121750-ricej9rj55hqetje66kl4n2ms5m22u9s.apps.googleusercontent.com';
 const GD='https://www.googleapis.com/drive/v3/files',GU='https://www.googleapis.com/upload/drive/v3/files',DON='shinydex-drive',DSY='shinydex-dsync';
 const DRV={tok:'',exp:0,busy:0,again:0,err:'',who:lss0('shinydex-dwho'),tc:null,ask:null};
 function lss0(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
