@@ -1,7 +1,8 @@
-# Mon Shinydex : mémoire du projet
+# ShinyDex : mémoire du projet
 
 Pokédex personnel de Pokémon **shiny** (générations 1 à 5, 649 espèces), inspiré d'Encounty **sans détection automatique**.
 Page unique en JavaScript pur, sans build, sans serveur ni compte. Les données de chaque utilisateur restent dans son navigateur (localStorage).
+Nom affiché : **ShinyDex** (titre h1 cliquable `#home` = retour à l'accueil, vue Pokédex en haut de page ; aussi dans `<title>`, le manifeste et les images de partage).
 L'utilisateur parle **français** : réponds-lui en français, interface de l'appli en français.
 
 ## Préférences de l'utilisateur (à respecter)

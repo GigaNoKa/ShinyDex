@@ -2,14 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Mon Shinydex</title>
+<title>ShinyDex</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a1738">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Shinydex">
+<meta name="apple-mobile-web-app-title" content="ShinyDex">
 <meta name="claude:search" content="Pokédex personnel pour suivre ses Pokémon shiny des générations 1 à 5. On ajoute chaque capture avec Poké Ball, sexe, lieu, date, talent, surnom et jeu, et le sprite shiny apparaît dans une vitrine. Proche d’Encounty, sans détection automatique.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preload" href="p/u.png" as="fetch" crossorigin="anonymous">
@@ -228,12 +228,13 @@ h1{font-size:60px}
 h2,.huhd h2,.dh h2,.spb h2{font-size:40px}
 @media (max-width:520px){h1{font-size:40px}h2,.huhd h2,.dh h2,.spb h2{font-size:30px}}
 </style>
+<style>h1 a#home{color:inherit;text-decoration:none;cursor:pointer}h1 a#home:hover{opacity:.85}h1 a#home:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}</style>
 </head>
 <body>
 <header>
   <div class="hg">
     <div class="hl">
-      <h1>Mon Shinydex</h1>
+      <h1><a href="./" id="home" title="Revenir à l’accueil">ShinyDex</a></h1>
       <div class="prog"><span class="count"><b id="c1">0</b> / 649 espèces shiny</span><div class="bar"><i id="pb"></i></div></div>
     </div>
     <div class="hr"><div class="hbtn"><button class="btn" id="stb">Mes statistiques</button><button class="btn" id="ib">Importer un .sav</button>
@@ -930,7 +931,7 @@ async function shareOne(eid){
   for(let i=0;i<items.length;i++){const x=x0+(i%2)*(bw+gx),y=960+Math.floor(i/2)*(bh+16);c.fillStyle='rgba(255,255,255,.07)';pill(c,x,y,bw,bh,22);c.fill();c.textAlign='left';c.fillStyle='#9a95c9';c.font=`600 22px ${FF}`;c.fillText(items[i][0].toUpperCase(),x+26,y+36);c.fillStyle='#efeaff';let tx=x+26;
     if(items[i][0]==='Poké Ball'){const b=BI[BM[e.ball]||e.ball];if(b){try{c.drawImage(await loadImg(b[2]),x+22,y+48,44,44);tx=x+76}catch(z){}}}
     fitTxt(c,items[i][1],bw-(tx-x)-24,34,700);c.fillText(items[i][1],tx,y+80)}
-  c.textAlign='center';c.fillStyle='rgba(239,234,255,.45)';c.font=`600 24px ${FF}`;c.fillText('Mon Shinydex',W/2,H-34);
+  c.textAlign='center';c.fillStyle='rgba(239,234,255,.45)';c.font=`600 24px ${FF}`;c.fillText('ShinyDex',W/2,H-34);
   shareDlg(cv,'shiny-'+plainName(e.nick||nm)+'.png','Image de partage · '+(e.nick||nm))}
 const plainName=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'shiny';
 async function shareVit(){
@@ -939,7 +940,7 @@ async function shareVit(){
   const n=list.length,cols=n<=6?3:n<=12?4:n<=30?6:8,cell=cols===3?300:cols===4?260:cols===6?190:150,pad=50,W=cols*cell+pad*2,rows=Math.ceil(n/cols),top=210,H=top+rows*(cell+14)+90,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
   try{await document.fonts.ready}catch(x){}
   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#241f4d');g.addColorStop(1,'#0f0d24');c.fillStyle=g;c.fillRect(0,0,W,H);
-  c.textAlign='center';c.fillStyle='#ffd24a';c.font=`700 66px ${FF}`;c.fillText('✦ Mon Shinydex ✦',W/2,100);
+  c.textAlign='center';c.fillStyle='#ffd24a';c.font=`700 66px ${FF}`;c.fillText('✦ ShinyDex ✦',W/2,100);
   c.fillStyle='#efeaff';c.font=`500 32px ${FF}`;c.fillText(`${all.length} espèce${all.length>1?'s':''} shiny · ${V.length} capture${V.length>1?'s':''}`,W/2,156);
   c.imageSmoothingEnabled=false;const sz=cell*0.78;
   for(let i=0;i<n;i++){const x=pad+(i%cols)*cell,y=top+Math.floor(i/cols)*(cell+14),it=list[i];
@@ -1098,7 +1099,7 @@ function backup(){
 const ftSet=o=>{const h=$('#ft'),f=$('#f');if(!h||!f)return;h.setAttribute('aria-expanded',o);f.hidden=!o;if(o)f.scrollIntoView({block:'nearest',behavior:'smooth'})};
 document.addEventListener('keydown',ev=>{if(ev.target.id==='ft'&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();ftSet(ev.target.getAttribute('aria-expanded')!=='true')}});
 document.addEventListener('click',ev=>{
-  const t=ev.target.closest('[data-act],[data-hu],[data-v],[data-g],.card,.tli,[data-mg],[data-st],#stb,#fb,#fx,#bk,#rb,#ib,#sb,[data-b],[data-m],[data-evo],[data-fmk],#ft');if(!t)return;
+  const t=ev.target.closest('[data-act],[data-hu],[data-v],[data-g],.card,.tli,[data-mg],[data-st],#stb,#fb,#fx,#bk,#rb,#ib,#sb,[data-b],[data-m],[data-evo],[data-fmk],#ft,#home');if(!t)return;
   {const hc=t.closest('[data-hu]'),hid=hc&&hc.dataset.hu,h=hid&&HU.find(x=>x.id===hid),a0=t.dataset.act;
    if(hc&&h){huSel(hid);
     if(a0==='hinc'||a0==='hdec'){huAdd(h,a0==='hinc'?1:-1);t.blur();return}
@@ -1125,6 +1126,7 @@ document.addEventListener('click',ev=>{
   if(t.dataset.evo)return openDex(+t.dataset.evo);
   if(t.dataset.fmk!==undefined)return openForm({fm:t.dataset.fmk},cur);
   if(t.dataset.b){const f=$('#f');f.ball.value=t.dataset.b;$('#bn').textContent=t.dataset.b;f.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
+  if(t.id==='home'){ev.preventDefault();document.querySelectorAll('dialog[open]').forEach(d=>d.close());view='dex';document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='dex'));render();scrollTo({top:0,behavior:'smooth'});return}
   if(t.dataset.v){view=t.dataset.v;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b===t));return render()}
   if(t.dataset.g!==undefined){gen=+t.dataset.g;return render()}
   if(t.classList.contains('card'))return openDex(+t.dataset.id);
@@ -1144,7 +1146,7 @@ document.addEventListener('click',ev=>{
   if(a==='sharevit')return shareVit();
   if(a==='shsave'&&SHB){saveFile(SHB.fname,SHB.blob).then(r=>{$('#shm').style.color=r==='err'?'var(--bad)':'';$('#shm').textContent=r==='ok'?'Image enregistrée.':r==='fb'?'Téléchargement lancé. Si rien ne se passe, fais un clic droit sur l’image.':r==='declined'?'Enregistrement annulé.':'Impossible ici : fais un clic droit sur l’image.'});return}
   if(a==='shcopy'&&SHB){(async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':SHB.blob})]);$('#shm').textContent='Image copiée.'}catch(x){$('#shm').style.color='var(--bad)';$('#shm').textContent='Copie impossible ici : utilise « Enregistrer l’image ».'}})();return}
-  if(a==='shshare'&&SHB){const f=new File([SHB.blob],SHB.fname,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Mon Shinydex'}).catch(()=>{});return}
+  if(a==='shshare'&&SHB){const f=new File([SHB.blob],SHB.fname,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'ShinyDex'}).catch(()=>{});return}
   if(a==='edit'){const[o,e]=findE(eid);editing=eid;openForm(e,o)}
   if(a==='addcap')openForm({},cur);
   if(a==='resetask')return openReset();

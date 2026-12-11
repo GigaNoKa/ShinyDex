@@ -1,6 +1,6 @@
 {
-  "name": "Mon Shinydex",
-  "short_name": "Shinydex",
+  "name": "ShinyDex",
+  "short_name": "ShinyDex",
   "description": "Pokédex personnel pour suivre ses Pokémon shiny (générations 1 à 5).",
   "lang": "fr",
   "start_url": "./",
