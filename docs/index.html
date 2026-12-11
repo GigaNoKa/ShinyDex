@@ -929,6 +929,11 @@ function drvBox(){
 /* pseudo : affiché dans l'en-tête et utilisé dans le nom par défaut des parties (donc des dossiers du Drive) */
 function setPseudo(v,quiet){v=String(v||'').replace(/\s+/g,' ').trim().slice(0,24);if(v===PS)return;const old=PS;
   SV.forEach(s=>{if(s.ot&&s.tid!==undefined&&s.name===svDef(s,old))s.name=svDef(s,v)});PS=v;lss('shinydex-pseudo',v);if(!quiet){saveSV()}head();render()}
+/* première visite : on demande le pseudo une seule fois (« Plus tard » ne redemande pas) */
+function psAsk(){if(PS||lss0('shinydex-psask'))return;const d=$('#dlg2');if(d.open||$('#dlg').open)return;
+  d.innerHTML=`<div class="dh"><h2>Bienvenue !</h2></div><div class="db"><p style="margin-top:0">ShinyDex est ton Pokédex personnel de Pokémon shiny. Pour commencer, comment veux-tu qu’on t’appelle ?</p><form id="psf" class="row" style="gap:10px;flex-wrap:wrap"><input id="psn1" maxlength="24" placeholder="Ton pseudo" aria-label="Ton pseudo" autocomplete="nickname" style="flex:1 1 220px" required><button class="btn pri" type="submit">C’est parti</button></form><p class="hint" style="margin:10px 0 0">Il s’affiche en haut de la page et dans le nom de tes parties. Tu pourras le changer à tout moment dans « Sauvegardes ».</p><div class="row" style="margin-top:14px"><button class="btn" data-act="psno">Plus tard</button></div></div>`;
+  d.classList.add('psd');d.showModal();setTimeout(()=>$('#psn1')&&$('#psn1').focus(),50);
+  $('#psf').addEventListener('submit',ev=>{ev.preventDefault();const v=$('#psn1').value.trim();if(!v)return;lss('shinydex-psask','1');setPseudo(v);d.close();d.classList.remove('psd');toast('Bienvenue, '+PS+' !')})}
 /* ===== Fenêtre « Sauvegardes » : 3 onglets ===== */
 const svTabs=c=>`<div class="svt">${[['bk','Mes données ShinyDex'],['rp','Points de restauration'],['sv','Mes parties (.sav)'+(SV.length?' · '+SV.length:'')]].map(([k,l])=>`<button class="chip" data-act="svtab" data-t="${k}" aria-pressed="${k===c}">${esc(l)}</button>`).join('')}</div>`;
 const svShell=(c,body)=>{const d=$('#dlg');d.innerHTML=`<div class="dh"><h2>Sauvegardes</h2><button class="btn" style="margin-left:auto" data-act="close">Fermer</button></div><div class="db">${svTabs(c)}${body}</div>`;if(!d.open)d.showModal();return d};
@@ -1345,6 +1350,7 @@ document.addEventListener('click',ev=>{
   if(a==='closef')$('#dlg2').close();
   if(a==='applyiv'){const fm=$('#f');let n=0;for(let i=0;i<6;i++){const r=fm.querySelector(`[data-rg="${i}"]`).textContent;if(/^\d+$/.test(r)){fm['iv'+i].value=r;n++}}$('#am').textContent=n?n+' IV remplis (seuls les IV à valeur unique sont reportés).':'Aucun IV à valeur unique : renseigne niveau, stats, nature et EV, ou garde les fourchettes.'}
   if(a==='impadd'){impPick();impAdd(false)}
+  if(a==='psno'){lss('shinydex-psask','1');$('#dlg2').close();$('#dlg2').classList.remove('psd');return}
   if(a==='psok'){setPseudo($('#psn').value);backup();return toast(PS?'Pseudo enregistré : '+PS+'.':'Pseudo effacé.')}
   if(a==='rpgo'){if(t.dataset.ok)return rpBack(t.dataset.id);t.dataset.ok=1;t.textContent='Confirmer le retour ?';t.classList.add('pri');return}
   if(a==='savdl')return savDl(t.dataset.id);
@@ -1405,7 +1411,7 @@ $('#svs').addEventListener('change',e=>{svf=e.target.value;render()});$('#mqs').
 matchMedia('(min-width:1000px)').addEventListener('change',()=>render());
 function loadU(){return fetch('p/u.png').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{for(let i=0;i<UO.length;i+=2)U[i/2]=URL.createObjectURL(new Blob([b.slice(UO[i],UO[i]+UO[i+1])],{type:'image/png'}))}).catch(()=>{})}
 /* Le Pokédex s'affiche tout de suite ; les sprites fixes (p/u.png) arrivent ensuite et remplacent les images vides. */
-{const U0=U[0];render();loadU().then(()=>document.querySelectorAll('img[data-u]').forEach(i=>{if(i.getAttribute('src')===U0)i.src=U[i.dataset.u]}))}
+{const U0=U[0];render();psAsk();loadU().then(()=>document.querySelectorAll('img[data-u]').forEach(i=>{if(i.getAttribute('src')===U0)i.src=U[i.dataset.u]}))}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   /* Nouvelle version publiée : dès que le nouveau service worker prend la main, on recharge une fois la page */
   const hadSW=!!navigator.serviceWorker.controller;let rl=false;

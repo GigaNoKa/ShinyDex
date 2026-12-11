@@ -16,7 +16,7 @@ async function drive(route){const req=route.request(),u=new URL(req.url()),m=req
   route.fulfill({status:400})}
 const tree=(p='root',ind='')=>[...store].filter(([,f])=>!f.trashed&&(f.parents||[])[0]===p).map(([id,f])=>ind+(f.data.length||!f.appProperties||f.appProperties.k==='readme'||f.appProperties.k==='data'||f.appProperties.k==='rp'||f.appProperties.k==='sav'?'📄 ':'📁 ')+f.name+'\n'+tree(id,ind+'   ')).join('');
 async function dev(b,name){const ctx=await b.newContext({viewport:{width:1300,height:950},colorScheme:'dark',locale:process.env.LOC||'fr-FR'});
-  await ctx.addInitScript(()=>{window.google={accounts:{oauth2:{initTokenClient:o=>({requestAccessToken:()=>setTimeout(()=>o.callback({access_token:'TOK',expires_in:3600}),20)}),revoke:(t,c)=>c&&c()}}}});
+  await ctx.addInitScript(()=>{try{localStorage.setItem('shinydex-psask','1')}catch(e){}window.google={accounts:{oauth2:{initTokenClient:o=>({requestAccessToken:()=>setTimeout(()=>o.callback({access_token:'TOK',expires_in:3600}),20)}),revoke:(t,c)=>c&&c()}}}});
   await ctx.route('https://www.googleapis.com/**',drive);
   await ctx.route('http://localhost:8000/',async r=>{const res=await r.fetch();let t=await res.text();t=t.replace("const GCID='';","const GCID='test.apps.googleusercontent.com';");r.fulfill({response:res,body:t})});
   const pg=await ctx.newPage();pg.E=[];pg.on('pageerror',e=>pg.E.push(name+': '+e.message));return pg}
