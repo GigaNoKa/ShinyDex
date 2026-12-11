@@ -273,7 +273,7 @@ body.hsc header .prog{display:none}
   <div class="hg">
     <div class="hl">
       <h1><a href="./" id="home" title="Revenir à l’accueil">ShinyDex</a></h1>
-      <div class="prog"><span class="count"><b id="c1">0</b> / 649 espèces shiny</span><div class="bar"><i id="pb"></i></div></div>
+      <div class="prog"><span class="count"><span id="psh"></span><b id="c1">0</b> / 649 espèces shiny</span><div class="bar"><i id="pb"></i></div></div>
     </div>
     <div class="hr"><div class="hbtn"><button class="btn pri hgo" data-act="hnew" title="Lancer une nouvelle shasse : compteur de rencontres, chrono et probabilités"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Démarrer une shasse</button><button class="btn" id="stb">Mes statistiques</button><button class="btn" data-act="sharevit" title="Fabriquer une image de tes shiny à partager">Image de ma vitrine</button><button class="btn" id="ib">Importer un .sav</button>
     <button class="btn" id="sb">Sauvegardes</button><button class="btn drvb" id="drv" hidden>☁ Synchroniser Drive</button>
@@ -722,7 +722,8 @@ function openImport(){
   IMP=null;const d=$('#dlg');
   d.innerHTML=`<div class="dh"><h2>Importer une sauvegarde</h2><button class="btn" style="margin-left:auto" data-act="close">Fermer</button></div><div class="db"><p style="margin-top:0">Choisis le fichier <b>.sav</b> d’une cartouche GBA (Rubis, Saphir, Émeraude, Rouge Feu ou Vert Feuille), de Pokémon Cristal, ou d’une cartouche DS de 4e génération (Diamant, Perle, Platine, HeartGold, SoulSilver). Le fichier est lu dans ton navigateur et n’est envoyé nulle part. Seuls les Pokémon shiny sont proposés.</p><input type="file" id="sf" aria-label="Fichier de sauvegarde"><div id="imr"></div></div>`;
   d.showModal()}
-const svDef=i=>i.game.split(' / ')[0]+' – '+i.ot+' (ID '+String(i.tid).padStart(5,'0')+')',svFp=i=>`g3|${i.game}|${i.tid}|${i.sid}|${i.ot}`,own=(m,i)=>m.tid===i.tid&&m.sid===i.sid;
+let PS=(()=>{try{return localStorage.getItem('shinydex-pseudo')||''}catch(e){return ''}})();
+const svDef=(i,ps=PS)=>i.game.split(' / ')[0]+' – '+(ps||i.ot)+' (ID '+String(i.tid).padStart(5,'0')+')',svFp=i=>`g3|${i.game}|${i.tid}|${i.sid}|${i.ot}`,own=(m,i)=>m.tid===i.tid&&m.sid===i.sid;
 function svFind(){const{info,mons}=IMP,fp=svFp(info);let s=SV.find(x=>x.fp===fp);
   const keys=new Set(mons.filter(m=>own(m,info)).map(m=>m.key)),old=Object.values(S).flat().filter(e=>e.imp&&keys.has(e.imp));
   return{s,legacy:old.length}}
@@ -814,7 +815,7 @@ async function rpTake(lab){try{const d={S:JSON.stringify(S),SV:JSON.stringify(SV
   const L=await rpSorted();if(L[0]&&L[0].S===d.S&&L[0].SV===d.SV&&L[0].HU===d.HU)return;
   await IDB.put('rp',Object.assign({id:uid(),t:Date.now(),lab,n,h},d));for(const x of L.slice(RPMAX-1))await IDB.del('rp',x.id);drvSoon()}catch(e){}}
 /* remplace toutes les données (retour à un point, données de Google Drive) */
-function setAll(s,sv,hu){S=s||{};SV=sv||[];HU=hu||[];if(svf&&svf!=='-'&&!SV.some(x=>x.id===svf))svf='';saveSV();saveHU();save()}
+function setAll(s,sv,hu,ps){S=s||{};SV=sv||[];HU=hu||[];if(typeof ps==='string'){PS=ps;lss('shinydex-pseudo',ps)}if(svf&&svf!=='-'&&!SV.some(x=>x.id===svf))svf='';saveSV();saveHU();save()}
 async function rpBack(id){const x=await IDB.get('rp',id);if(!x)return;await rpTake('Avant le retour au point du '+fmtDT(x.t));setAll(JSON.parse(x.S),JSON.parse(x.SV),JSON.parse(x.HU||'[]'));render();openRP();toast('Données revenues au '+fmtDT(x.t)+'.')}
 const sha=async b=>{try{return [...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}};
 /* garde le fichier .sav importé (5 derniers par partie ; le même fichier n'est jamais gardé deux fois) */
@@ -849,7 +850,7 @@ async function drvSync(manual){
     const remNew=R&&R.t>dsy,locNew=!R||(dsy?mt>dsy:loc);
     if(R&&remNew&&locNew&&dsy===0&&JSON.stringify([R.S,R.SV,R.HU])===JSON.stringify([S,SV,HU])){lss(DSY,R.t);lss(MT,R.t)}
     else if(R&&remNew&&locNew&&(dsy||loc)){DRV.busy=0;return drvConflict(R)}
-    else if(R&&remNew){await rpTake('Avant la récupération depuis Google Drive');setAll(R.S,R.SV,R.HU);lss(DSY,R.t);lss(MT,R.t);render();toast('Données récupérées depuis Google Drive.')}
+    else if(R&&remNew){await rpTake('Avant la récupération depuis Google Drive');setAll(R.S,R.SV,R.HU,R.ps);lss(DSY,R.t);lss(MT,R.t);render();toast('Données récupérées depuis Google Drive.')}
     else if(locNew){const t=mt||Date.now();await drvPush(t);lss(DSY,t);lss(MT,t)}
     await drvExtras();DRV.ses=1;
   }catch(e){DRV.err=e.message==='auth'?'':'Synchronisation impossible pour l’instant ('+e.message+').'}
@@ -880,7 +881,7 @@ async function dDir(k,name,parent,id){let f=dOne(k,id);if(!f)f=await dCreate({na
   else if(id&&ap(f).nm!==name)await dUpdate(f,{name,appProperties:{nm:name}});return f}
 async function dRoot(){const root=await dDir('root',DLG.root);lss('shinydex-droot',root.id);if(!dOne('readme'))await dCreate({name:DLG.read,parents:[root.id],appProperties:{k:'readme'}},DLG.txt,'text/plain');return root}
 async function drvData(){const f=dOne('data');if(!f)return null;const R=await dRead(f);R.t=+R.t||+ap(f).t||0;return R}
-async function drvPush(t){const root=await dRoot(),f=dOne('data'),body=JSON.stringify({v:1,t,S,SV,HU});
+async function drvPush(t){const root=await dRoot(),f=dOne('data'),body=JSON.stringify({v:1,t,S,SV,HU,ps:PS});
   if(f)await dUpdate(f,{appProperties:{t:String(t)}},body,'application/json');else await dCreate({name:DLG.data,parents:[root.id],appProperties:{k:'data',t:String(t)}},body,'application/json')}
 async function drvExtras(){
   const root=await dRoot();
@@ -913,7 +914,7 @@ function drvConflict(R){const d=$('#dlg2');
   <div class="pn"><h3>Cet appareil</h3><p><b>${nCap(S)}</b> capture${nCap(S)>1?'s':''} · ${HU.length} shasse${HU.length>1?'s':''} en cours<br><small>${lsn(MT)?'modifié le '+fmtDT(lsn(MT)):'&nbsp;'}</small></p><button class="btn pri" data-act="dcfl">Garder cet appareil</button></div></div></div>`;
   DRV.cf=R;if(!d.open)d.showModal()}
 async function drvPick(remote){const R=DRV.cf;DRV.cf=null;$('#dlg2').close();if(!R)return;
-  if(remote){await rpTake('Avant la récupération depuis Google Drive');setAll(R.S,R.SV,R.HU);lss(DSY,R.t);lss(MT,R.t);render();toast('Données de Google Drive gardées.')}
+  if(remote){await rpTake('Avant la récupération depuis Google Drive');setAll(R.S,R.SV,R.HU,R.ps);lss(DSY,R.t);lss(MT,R.t);render();toast('Données de Google Drive gardées.')}
   else{await IDB.put('rp',{id:uid(),t:Date.now(),lab:'Données de Google Drive avant leur remplacement',n:nCap(R.S),h:(R.HU||[]).length,S:JSON.stringify(R.S||{}),SV:JSON.stringify(R.SV||[]),HU:JSON.stringify(R.HU||[])});lss(DSY,R.t);lss(MT,Date.now());toast('Données de cet appareil gardées.')}
   drvSync()}
 async function drvConnect(){if(!GCID)return;try{await drvAuth()}catch(e){DRV.err='Connexion à Google refusée ou fenêtre fermée.';return backup()}lss(DON,'1');lss(DSY,0);DRV.who='';await drvSync();backup();toast('Google Drive connecté.')}
@@ -925,11 +926,14 @@ function drvBox(){
   if(!drvOn())return `<div class="pn drb"><h3>☁ Google Drive</h3><p style="margin:0 0 10px">Enregistre automatiquement tes données (captures, shasses, points de restauration et fichiers .sav gardés) dans ton Google Drive, pour les retrouver sur un autre navigateur, un téléphone ou un nouvel ordinateur. Elles sont rangées dans un dossier « ShinyDex » de ton Drive (tes données, tes points de restauration, et un dossier par partie avec ses fichiers .sav). ShinyDex ne voit que ce dossier, pas tes autres fichiers.</p>${DRV.err?`<p class="msg" style="color:var(--bad)">${esc(DRV.err)}</p>`:''}<button class="btn pri" data-act="drvon">Connecter mon Google Drive</button></div>`;
   return `<div class="pn drb on"><h3>☁ Google Drive · connecté</h3><p style="margin:0 0 10px">${DRV.who?'Compte <b>'+esc(DRV.who)+'</b><br>':''}${DRV.busy?'Synchronisation en cours…':drvSynced()?'✓ Tout est enregistré dans ton Drive'+(lsn(DSY)?' (dernière modification : '+fmtDT(lsn(DSY))+')':'')+'.':'Des modifications attendent d’être envoyées.'}${DRV.err?`<br><span style="color:var(--bad)">${esc(DRV.err)}</span>`:''}</p><p class="hint" style="margin:0 0 10px">Google demande de reconfirmer l’accès environ une fois par heure : s’il le faut, un bouton « ☁ Synchroniser Drive » apparaît en haut de la page.</p><div class="row" style="gap:10px"><button class="btn" data-act="drvsync">Synchroniser maintenant</button>${lss0('shinydex-droot')?`<a class="btn" href="https://drive.google.com/drive/folders/${encodeURIComponent(lss0('shinydex-droot'))}" target="_blank" rel="noopener">Ouvrir le dossier ShinyDex</a>`:''}<button class="btn" data-act="drvoff">Déconnecter</button></div></div>`}
 
+/* pseudo : affiché dans l'en-tête et utilisé dans le nom par défaut des parties (donc des dossiers du Drive) */
+function setPseudo(v,quiet){v=String(v||'').replace(/\s+/g,' ').trim().slice(0,24);if(v===PS)return;const old=PS;
+  SV.forEach(s=>{if(s.ot&&s.tid!==undefined&&s.name===svDef(s,old))s.name=svDef(s,v)});PS=v;lss('shinydex-pseudo',v);if(!quiet){saveSV()}head();render()}
 /* ===== Fenêtre « Sauvegardes » : 3 onglets ===== */
 const svTabs=c=>`<div class="svt">${[['bk','Mes données ShinyDex'],['rp','Points de restauration'],['sv','Mes parties (.sav)'+(SV.length?' · '+SV.length:'')]].map(([k,l])=>`<button class="chip" data-act="svtab" data-t="${k}" aria-pressed="${k===c}">${esc(l)}</button>`).join('')}</div>`;
 const svShell=(c,body)=>{const d=$('#dlg');d.innerHTML=`<div class="dh"><h2>Sauvegardes</h2><button class="btn" style="margin-left:auto" data-act="close">Fermer</button></div><div class="db">${svTabs(c)}${body}</div>`;if(!d.open)d.showModal();return d};
 function backup(){
-  svShell('bk',`${drvBox()}<div class="pn"><h3>Exporter</h3><p style="margin:0 0 10px">Tes données sont enregistrées dans ce navigateur${drvOn()?' et dans ton Google Drive':''}. Télécharge de temps en temps un fichier .json et range-le où tu veux (ordinateur, clé USB…) : c’est une copie de secours indépendante de ce site.</p><textarea id="ta" readonly>${esc(JSON.stringify({...S,...(SV.length?{_sv:SV}:{}),...(HU.length?{_hu:HU}:{})}))}</textarea><div class="row"><button class="btn pri" data-act="dl">Télécharger un fichier .json</button><button class="btn" data-act="copy">Copier le texte</button></div></div>
+  svShell('bk',`<div class="pn"><h3>Ton pseudo</h3><p class="hint" style="margin:0 0 8px">Affiché en haut de la page et dans le nom de tes parties (et donc de leurs dossiers dans Google Drive) à la place du nom de dresseur du jeu.</p><div class="row" style="gap:10px"><input id="psn" value="${esc(PS)}" maxlength="24" placeholder="Ton pseudo" aria-label="Ton pseudo" style="max-width:260px"><button class="btn pri" data-act="psok">Enregistrer</button></div></div>${drvBox()}<div class="pn"><h3>Exporter</h3><p style="margin:0 0 10px">Tes données sont enregistrées dans ce navigateur${drvOn()?' et dans ton Google Drive':''}. Télécharge de temps en temps un fichier .json et range-le où tu veux (ordinateur, clé USB…) : c’est une copie de secours indépendante de ce site.</p><textarea id="ta" readonly>${esc(JSON.stringify({...S,...(SV.length?{_sv:SV}:{}),...(HU.length?{_hu:HU}:{}),...(PS?{_ps:PS}:{})}))}</textarea><div class="row"><button class="btn pri" data-act="dl">Télécharger un fichier .json</button><button class="btn" data-act="copy">Copier le texte</button></div></div>
   <div class="pn"><h3>Restaurer un fichier .json</h3><p class="hint" style="margin:0 0 6px">Depuis un fichier .json exporté :</p><input type="file" id="bf" accept=".json,application/json" aria-label="Fichier .json exporté"><p class="hint" style="margin:10px 0 6px">Ou depuis le texte copié :</p><textarea id="tb" placeholder="Colle ici le texte exporté"></textarea><div class="row"><button class="btn" data-act="imp">Restaurer (remplace tout)</button></div><p class="hint" style="margin:8px 0 0">Un point de restauration est créé juste avant.</p><div class="msg" id="m"></div></div>`)}
 async function openRP(){
   const L=await rpSorted();
@@ -957,7 +961,7 @@ function head(){
   $('#sb').textContent='Sauvegardes'+(SV.length?' ('+SV.length+')':'');const ss=$('#svs');ss.hidden=!SV.length;$('#svw').hidden=!SV.length||view==='mq';{const w=$('#mqw');w.hidden=view!=='mq';if(view==='mq')$('#mqs').innerHTML=`<option value="0">Tous les jeux</option>${DXG.map(([id,lab])=>{const l=DXL[id],h=dxHave(id,l);return `<option value="${id}"${MQG===id?' selected':''}>${esc(lab)} · ${h}/${l.length}</option>`}).join('')}`}if(SV.length){if(svf&&svf!=='-'&&!SV.some(s=>s.id===svf))svf='';ss.innerHTML=`<option value="">Toutes</option>${SV.map(s=>`<option value="${s.id}"${svf===s.id?' selected':''}>${esc(s.name)}</option>`).join('')}<option value="-"${svf==='-'?' selected':''}>Aucune</option>`}else svf='';
   const n=Object.keys(IX).filter(k=>IX[k].length).length;
   $('#modes').innerHTML=MODES.map(m=>`<button class="chip" data-m="${m[0]}" aria-pressed="${mode===m[0]}">${m[1]}</button>`).join(' ');$('#mh').textContent=MODES.find(m=>m[0]===mode)[2];
-  $('#c1').textContent=n;$('#pb').style.width=(n/649*100)+'%';
+  $('#c1').textContent=n;$('#psh').textContent=PS?PS+' · ':'';$('#pb').style.width=(n/649*100)+'%';
   {const nf=Object.values(FIL).filter(Boolean).length;$('#fr2').hidden=view==='mq';$('#fb').innerHTML='Filtres'+(nf?`<span class="fbadge">${nf}</span>`:'');$('#fb').setAttribute('aria-pressed',fpOpen);$('#fx').hidden=!(nf||SORT!=='num'||q);$('#so').value=SORT;
    const fp=$('#fp');fp.hidden=(!fpOpen&&!matchMedia('(min-width:1000px)').matches)||view==='mq';if(!fp.hidden)fp.innerHTML=fpHTML();
    document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));document.body.classList.toggle('onhu',view==='hu');$('#q').placeholder=view==='mq'?'Nom ou numéro':'Nom, numéro, surnom, lieu, jeu'}
@@ -1341,6 +1345,7 @@ document.addEventListener('click',ev=>{
   if(a==='closef')$('#dlg2').close();
   if(a==='applyiv'){const fm=$('#f');let n=0;for(let i=0;i<6;i++){const r=fm.querySelector(`[data-rg="${i}"]`).textContent;if(/^\d+$/.test(r)){fm['iv'+i].value=r;n++}}$('#am').textContent=n?n+' IV remplis (seuls les IV à valeur unique sont reportés).':'Aucun IV à valeur unique : renseigne niveau, stats, nature et EV, ou garde les fourchettes.'}
   if(a==='impadd'){impPick();impAdd(false)}
+  if(a==='psok'){setPseudo($('#psn').value);backup();return toast(PS?'Pseudo enregistré : '+PS+'.':'Pseudo effacé.')}
   if(a==='rpgo'){if(t.dataset.ok)return rpBack(t.dataset.id);t.dataset.ok=1;t.textContent='Confirmer le retour ?';t.classList.add('pri');return}
   if(a==='savdl')return savDl(t.dataset.id);
   if(a==='drvon')return drvConnect();
@@ -1356,7 +1361,7 @@ document.addEventListener('click',ev=>{
   if(a==='bkopen'){ev.preventDefault();return backup()}
   if(a==='dl'){saveFile('shinydex-'+new Date().toISOString().slice(0,10)+'.json',$('#ta').value).then(r=>{if(r==='ok'||r==='fb'){markBk();head()}$('#m').style.color=r==='err'?'var(--bad)':'';$('#m').textContent=r==='ok'?'Fichier enregistré.':r==='declined'?'Enregistrement annulé.':r==='fb'?'Téléchargement lancé. Si rien ne se passe (aperçu intégré), utilise « Copier le texte » puis colle-le dans un fichier .txt.':'Impossible de télécharger ici : utilise « Copier le texte ».'});return}
   if(a==='copy'){const ta=$('#ta');ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(ok){markBk();head()}$('#m').textContent=ok?'Copié.':'Sélectionne le texte et copie-le manuellement.'}
-  if(a==='imp'){try{const o=JSON.parse($('#tb').value);if(typeof o!=='object'||Array.isArray(o))throw 0;snap('Restauration d’un fichier','Avant la restauration d’un fichier .json');migHm(o);migMv(o);if(Array.isArray(o._sv)){SV=o._sv;saveSV();delete o._sv}if(Array.isArray(o._hu)){HU=o._hu;saveHU();delete o._hu}S=o;save();markBk();render();$('#m').textContent='Données restaurées.';toast('Données restaurées.',true)}catch(e){$('#m').style.color='var(--bad)';$('#m').textContent='Format invalide : colle le texte exporté en entier.'}}
+  if(a==='imp'){try{const o=JSON.parse($('#tb').value);if(typeof o!=='object'||Array.isArray(o))throw 0;snap('Restauration d’un fichier','Avant la restauration d’un fichier .json');migHm(o);migMv(o);if(Array.isArray(o._sv)){SV=o._sv;saveSV();delete o._sv}if(Array.isArray(o._hu)){HU=o._hu;saveHU();delete o._hu}if(typeof o._ps==='string'){PS=o._ps.slice(0,24);lss('shinydex-pseudo',PS)}delete o._ps;S=o;save();markBk();render();$('#m').textContent='Données restaurées.';toast('Données restaurées.',true)}catch(e){$('#m').style.color='var(--bad)';$('#m').textContent='Format invalide : colle le texte exporté en entier.'}}
 });
 document.addEventListener('keydown',ev=>{if(view==='hu'&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&[' ','+','=','-','Add','Subtract'].includes(ev.key)&&!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(ev.target.tagName)){const h=HU.find(x=>x.id===HUS)||(HU.length===1?HU[0]:null);if(h){ev.preventDefault();huSel(h.id);huAdd(h,ev.key==='-'||ev.key==='Subtract'?-1:1)}}});
 document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList?.contains('card')){ev.preventDefault();openDex(+ev.target.dataset.id)}
