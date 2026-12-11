@@ -23,7 +23,7 @@ async function dev(b,name){const ctx=await b.newContext({viewport:{width:1300,he
 const st=pg=>pg.evaluate(()=>({caps:nCap(S),names:Object.keys(S),dsy:+localStorage.getItem('shinydex-dsync'),pill:!document.querySelector('#drv').hidden}));
 (async()=>{const b=await chromium.launch();
  const A=await dev(b,'A');await A.goto('http://localhost:8000/');
- await A.evaluate(()=>{localStorage.setItem('shinydex-v1',JSON.stringify({147:[{id:'a',game:'Cristal',sv:'s1'}],25:[{id:'b',game:'HeartGold'}]}));localStorage.setItem('shinydex-saves-v1',JSON.stringify([{id:'s1',name:'Cristal – Sacha',game:'Cristal',games:['Cristal'],ot:'SACHA',tid:1,sid:0,imports:1,last:Date.now()}]))});
+ await A.evaluate(()=>{localStorage.setItem('shinydex-v1',JSON.stringify({147:[{id:'a',game:'Cristal',sv:'s1'}],25:[{id:'b',game:'HeartGold'}]}));localStorage.setItem('shinydex-saves-v1',JSON.stringify([{id:'s1',name:'Cristal – GNK',game:'Cristal',games:['Cristal'],ot:'GNK',tid:1,sid:0,imports:1,last:Date.now()}]))});
  await A.reload();await A.waitForTimeout(1000);
  await A.evaluate(async()=>{const buf=new Uint8Array(1000);buf[3]=9;IMP={buf:buf.buffer,fname:'crystal.sav',mons:[{shiny:true}],sel:[]};await savKeep('s1');await rpTake('Point de test')});
  await A.click('#sb');await A.waitForTimeout(300);await A.screenshot({path:D+'d1.png'});

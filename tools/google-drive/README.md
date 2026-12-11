@@ -8,9 +8,9 @@ Arborescence (noms en français si le navigateur est en français, sinon en angl
 📁 ShinyDex
    📄 À lire.txt                      (explique le dossier)
    📄 Mes données ShinyDex.json       (captures, parties, shasses en cours)
-   📁 Points de restauration          (10 derniers, « 2026-12-11 18h30 - Avant l’import d’un .sav (Cristal, SACHA).json »)
+   📁 Points de restauration          (10 derniers, « 2026-12-11 18h30 - Avant l’import d’un .sav (Cristal, GNK).json »)
    📁 Parties
-      📁 Cristal – Sacha              (un dossier par partie, renommé avec la partie)
+      📁 Cristal – GNK                (un dossier par partie, renommé avec la partie)
          📄 Pokemon Crystal.sav                   (dernière version importée, nom d’origine)
          📁 Version précédente – 2026-12-08 21h10
             📄 Pokemon Crystal.sav                (la version d’avant)
