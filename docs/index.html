@@ -545,12 +545,14 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let persistAsked=false;
 const keepData=()=>{if(persistAsked)return;persistAsked=true;try{if(navigator.storage&&navigator.storage.persist&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{if(!p)return navigator.storage.persist()}).catch(()=>{})}catch(e){}};
-const save=()=>{build();try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem('shinydex-chg',(+localStorage.getItem('shinydex-chg')||0)+1);localStorage.setItem('shinydex-mt',Date.now());keepData()}catch(e){}if(typeof drvSoon==='function')drvSoon()};
+/* Enregistrement impossible (mémoire du navigateur pleine ou bloquée) : on prévient au lieu de perdre les données en silence */
+const lsFail=()=>{if(Date.now()-(lsFail.t||0)<60000)return;lsFail.t=Date.now();setTimeout(()=>toast('⚠ Enregistrement impossible : la mémoire de ce navigateur est pleine ou bloquée. Tes dernières modifications seront perdues si tu recharges la page : exporte tes données maintenant (Sauvegardes › Télécharger un fichier .json).'),350)};
+const save=()=>{build();try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem('shinydex-chg',(+localStorage.getItem('shinydex-chg')||0)+1);localStorage.setItem('shinydex-mt',Date.now());keepData()}catch(e){lsFail()}if(typeof drvSoon==='function')drvSoon()};
 const fmt=d=>{const x=new Date(d);return isNaN(x)?'':x.toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})};
 const nowLocal=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
 const SK='shinydex-saves-v1';let SV=[],svf='';
 try{SV=clA(JSON.parse(localStorage.getItem(SK)||'[]'))}catch(e){SV=[]}
-const saveSV=()=>{try{localStorage.setItem(SK,JSON.stringify(SV));localStorage.setItem('shinydex-mt',Date.now())}catch(e){}if(typeof drvSoon==='function')drvSoon()};
+const saveSV=()=>{try{localStorage.setItem(SK,JSON.stringify(SV));localStorage.setItem('shinydex-mt',Date.now())}catch(e){lsFail()}if(typeof drvSoon==='function')drvSoon()};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5),svName=id=>(SV.find(s=>s.id===id)||{}).name||'',fmtD=ts=>ts?new Date(ts).toLocaleDateString('fr-FR',{dateStyle:'medium'}):'';
 const HM=[['Rencontres aléatoires',()=>true],['Soft reset',()=>true],['Pêche',()=>true],['Œuf',g=>!['Rouge','Bleu','Jaune'].includes(g)],['Œuf (méthode Masuda)',g=>['Diamant','Perle','Platine','HeartGold','SoulSilver','Noir','Blanc','Noir 2','Blanc 2'].includes(g)],['Poké Radar',g=>['Diamant','Perle','Platine'].includes(g)],['Autre',()=>true]];
 const hmOpts=(v,g,keep)=>`<option value="">—</option>${HM.filter(h=>!g||h[1](g)||(keep&&h[0]===v)).map(h=>`<option${h[0]===v?' selected':''}>${esc(h[0])}</option>`).join('')}`;
@@ -1460,7 +1462,7 @@ const HUK='shinydex-hunts-v1';let HU=[],HUS='',HUF=null;
 try{HU=clHU(JSON.parse(localStorage.getItem(HUK)||'[]'))}catch(e){HU=[]}
 /* Chrono resté en marche depuis plus d'une heure sans rencontre (page fermée sans pause) : on l'arrête à la dernière rencontre. */
 HU.forEach(h=>{const l=h.last||h.run;if(h.run&&Date.now()-l>36e5){h.ms=(h.ms||0)+Math.max(0,l-h.run);h.run=0;h.ps=1}});
-const saveHU=()=>{try{localStorage.setItem(HUK,JSON.stringify(HU));localStorage.setItem('shinydex-mt',Date.now());keepData()}catch(e){}if(typeof drvSoon==='function')drvSoon()};
+const saveHU=()=>{try{localStorage.setItem(HUK,JSON.stringify(HU));localStorage.setItem('shinydex-mt',Date.now());keepData()}catch(e){lsFail()}if(typeof drvSoon==='function')drvSoon()};
 const CHARM=['Noir 2','Blanc 2'],G5=['Noir','Blanc','Noir 2','Blanc 2'];
 const hG=h=>Array.isArray(h.games)&&h.games.length?h.games:(h.game?[h.game]:[]);
 /* Plusieurs consoles en parallèle : taux moyen des jeux choisis (Masuda 5/8192 en 4e gén., 6/8192 en 5e ; Charme Chroma +2 sur Noir 2 / Blanc 2). */
@@ -1792,7 +1794,7 @@ document.addEventListener('click',ev=>{
       h.ms=0;if(h.run)h.run=Date.now();saveHU();delete t.dataset.ok;t.classList.remove('cf');t.title='Remettre le chrono à zéro';t.innerHTML=IC.rst;t.blur();const e=document.querySelector(`[data-hu="${h.id}"] [data-ht]`);if(e)e.textContent=hms(hTime(h));return}
     if(a0==='hdet')return dtOpen(h);if(a0==='dtoff')return dtStop(h.id,'Détection arrêtée.');if(a0==='dtpip')return dtPip();
     if(a0==='hedit')return openHunt(h);
-    if(a0==='hdel'){if(t.dataset.ok){DS.forEach(d=>{if(d.h===h.id)d.on=0});DS=DS.filter(d=>d.h!==h.id);dtGc();delete DP[h.id];dtSave();HU=HU.filter(x=>x!==h);saveHU();render();return toast('Shasse supprimée.')}t.dataset.ok=1;t.textContent='Confirmer ?';return}
+    if(a0==='hdel'){if(t.dataset.ok){snap('Shasse supprimée','Avant la suppression de la shasse de '+P[h.sp-1][1]+' ('+fnum(h.n||0)+' rencontres)');DS.forEach(d=>{if(d.h===h.id)d.on=0});DS=DS.filter(d=>d.h!==h.id);dtGc();delete DP[h.id];dtSave();HU=HU.filter(x=>x!==h);saveHU();render();return toast('Shasse supprimée.',true)}t.dataset.ok=1;t.textContent='Confirmer ?';return}
     if(a0==='hfound'){const G=hG(h);if(G.length>1)return openFoundPick(h);if(h.run){h.ms=hTime(h);h.run=0;saveHU()}HUF=h.id;cur=h.sp;openDex(h.sp);return openForm({game:G[0],enc:h.n>0?String(h.n):'',hm:h.hm||'',dt:nowLocal(),fm:h.fm||''},h.sp)}
     if(!a0)return}
    if(a0==='hfg'){const h2=HU.find(x=>x.id===t.dataset.hid),g=t.dataset.hg;if(!h2)return;$('#dlg2').close();if(h2.run){h2.ms=hTime(h2);h2.run=0;saveHU()}HUF=h2.id;cur=h2.sp;openDex(h2.sp);return openForm({game:g,enc:h2.n>0?String(h2.n):'',hm:h2.hm||'',dt:nowLocal(),fm:h2.fm||''},h2.sp)}
